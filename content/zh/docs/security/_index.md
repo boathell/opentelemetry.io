@@ -3,8 +3,7 @@ title: 安全性
 cascade:
   collector_vers: 0.153.0
 weight: 970
-default_lang_commit: f35b3300574b428f94dfeeca970d93c5a6ddbf35
-drifted_from_default: true
+default_lang_commit: 8280974bcbbf1f41e0cdfa5921958de401f6b1c0
 ---
 
 在本节中，你将了解 OpenTelemetry 项目如何披露漏洞以及对安全事件的响应，以及如何安全地收集和传输可观测性数据。
