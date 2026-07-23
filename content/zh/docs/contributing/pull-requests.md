@@ -3,7 +3,7 @@ title: 提交内容
 description: 了解如何通过 GitHub UI 或本地 Fork 提交新增或修改的内容。
 aliases: [new-content]
 weight: 15
-default_lang_commit: e04e8da1f4527d65c162af9a670eb3be8e7e7fb9 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -12,20 +12,32 @@ drifted_from_default: true
 - 如果你的改动较小，或你不熟悉 [Git][]，请参见[使用 GitHub](#changes-using-github) 了解如何编辑页面。
 - 否则，请参见[从本地 Fork 开始工作](#fork-the-repo)了解如何在本地开发环境中进行更改。
 
-{{% alert title="贡献者许可协议 (CLA)" color=warning %}}
+## 生成式 AI 贡献政策 {#using-ai}
 
-所有贡献者都需要在更改被审查和合并之前，签署[贡献者许可协议 (CLA)][CLA]。
+> [!WARNING] **首次贡献者**请注意！
+>
+> 如果你是[首次贡献者][first-time contributor]，请注意以下要求：
+>
+> 你对本仓库的前 3 次贡献必须主要由人类编写，只允许少量 AI 辅助
+> ([AIL1](https://danielmiessler.com/blog/ai-influence-level-ail))。
+> 这意味着代码应由你手写，但 AI 可以帮助完成代码补全、格式化、lint 以及遵循最佳实践。
+> PR 描述必须完全由人类编写，不能有 AI 参与（AIL0）。
+>
+> 当然，你可以使用 AI 工具提问并学习我们的仓库、项目、贡献方式等内容。
+>
+> 我们设置这项要求，是为了帮助你在贡献过程中学习，也帮助维护者和审批者保护他们有限的时间和精力。
+>
+> 如果维护者确认你的贡献属于“顺手修复”且无需他们投入大量额外精力即可合并，可以做出例外。
 
-[CLA]: ../prerequisites/#cla
+允许使用生成式 AI，但**你有责任**对所有 AI 生成内容进行**审阅和_验证_**。如果你不理解它，就不要提交它！
 
-{{% /alert %}}
+详情请参阅我们的[生成式 AI 贡献政策][Generative AI Contribution Policy]。
 
-{{% alert title="提示：草稿状态" %}}
+[first-time contributor]: ../#first-time-contributing
+[Generative AI Contribution Policy]:
+  https://github.com/open-telemetry/community/blob/main/policies/genai.md
 
-将你的 PR 状态设为 **Draft**，以便让维护者知道内容尚未准备好进行审核。
-维护者仍可能发表评论或进行高层次审查，但在你移除草稿状态之前，他们不会对内容进行完整审核。
-
-{{% /alert %}}
+## 如何贡献 {#how-to-contribute}
 
 下图展示了如何贡献新文档内容。
 
@@ -37,7 +49,7 @@ flowchart LR
        B[在 GitHub 中 Fork 仓库] --- C[用 Markdown 编写文档<br>并用 Hugo 构建站点]
        C --- D[将源文件推送到 Fork]
        D --- E[创建一个 PR]
-       E --- F[签署 CNCF CLA]
+       E --- F[签署 <a href="../prerequisites/#cla">CNCF CLA</a>]
     end
 
 classDef grey fill:#dddddd,stroke:#ffffff,stroke-width:px,color:#000000, font-size:15px;
@@ -49,6 +61,11 @@ class first,second white
 ```
 
 图 1. 贡献新内容
+
+> [!TIP]
+>
+> 将你的 PR 状态设为 **Draft**，以便让维护者知道内容尚未准备好进行审核。
+> 维护者仍可能发表评论或进行高层次审查，但在你移除草稿状态之前，他们不会对内容进行完整审核。
 
 ## 使用 GitHub {#changes-using-github}
 
@@ -113,33 +130,34 @@ class id1 k8s
 在你的 PR 中添加以下评论：
 
 ```text
-/fix:all
+/fix
 ```
 
-这将触发 OpenTelemetry 机器人尝试修复构建问题。你也可以使用以下命令修复特定问题：
+这将触发 OpenTelemetry 机器人尝试修复构建问题。机器人会回复一条进度评论，链接回你的修复命令，
+随后在同一条评论中更新结果。因此你发出的每条修复命令都会有自己的机器人评论。
+你也可以使用以下命令修复特定问题：
 
 ```text
-fix:dict
-fix:expired
-fix:filenames
-fix:format
-fix:htmltest-config
-fix:i18n
-fix:markdown
-fix:refcache
-fix:submodule
-fix:text
+/fix:code-excerpts
+/fix:dict
+/fix:expired
+/fix:filenames
+/fix:format
+/fix:i18n
+/fix:l10n
+/fix:markdown
+/fix:refcache
+/fix:submodule
+/fix:text
 ```
 
-{{% alert title="专业提示" %}}
+修复命令必须位于评论的第一行；你可以在后续行添加解释文本。
+如果在已有修复命令运行时发出新的修复命令，正在运行的任务会被取消，以最新命令为准；
+如果可能，被取消任务的机器人评论会更新说明取消情况。
 
-你也可以在本地运行 `fix` 命令。若要查看所有可用命令，请运行：
-
-```bash
-npm run -s '_list:fix:*'
-```
-
-{{% /alert %}}
+> [!TIP] 专业提示
+>
+> 你也可以在本地运行 `fix` 命令。若要查看所有可用命令，请运行 `npm run -s '_list:fix:*'`。
 
 ## 本地工作流程 {#fork-the-repo}
 
@@ -323,7 +341,7 @@ class first,second white
 
 6. 点击 **Create Pull Request**。
 
-7. 添加你的PR的描述信息：
+7. 添加你的 PR 的描述信息：
    - **Title**（50 个字符以内）：简要说明变更目的。
    - **Description**：更详细地说明你的变更内容。
      - 如果该变更关联某个 GitHub Issue，在描述中加入 `Fixes #12345` 或 `Closes #12345`，
@@ -356,8 +374,8 @@ npm run test-and-fix
 如果你希望分开进行检查和修复，可以分别运行以下命令：
 
 ```sh
-npm run test    # 仅检查文件，不会修改任何内容
-npm run fix:all # 可能会自动修改文件
+npm run test # 仅检查文件，不会修改任何内容
+npm run fix  # 可能会自动修改文件
 ```
 
 要查看所有可用的 NPM 脚本，请运行：
