@@ -2,7 +2,7 @@
 title: 使用 SDK 管理遥测数据
 weight: 12
 aliases: [exporters]
-default_lang_commit: 6652551fda266f2edff5c60456a59e3bfcb5989f # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: Interceptable okhttp
 ---
@@ -92,9 +92,10 @@ public class OpenTelemetrySdkConfig {
 是一组定义遥测数据源的属性。应用程序应将相同的资源与 [SdkTracerProvider](#sdktracerprovider)、
 [SdkMeterProvider](#sdkmeterprovider)、 [SdkLoggerProvider](#sdkloggerprovider) 相关联。
 
-{{% alert %}} [ResourceProviders](../configuration/#resourceprovider) 会根据环境为
-[自动配置](../configuration/#zero-code-sdk-autoconfigure)的资源提供上下文信息。
-有关可用 `ResourceProvider` 的列表，请参阅文档。{{% /alert %}}
+> [!NOTE]
+>
+> [ResourceProviders](../configuration/#resourceprovider) 会根据环境为[自动配置](../configuration/#zero-code-sdk-autoconfigure)的资源提供上下文信息。
+> 有关可用 `ResourceProvider` 的列表，请参阅文档。
 
 以下代码片段展示了 `Resource` 的编程式配置：
 
@@ -160,9 +161,11 @@ public class SdkTracerProviderConfig {
 [Sampler](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-trace/latest/io/opentelemetry/sdk/trace/samplers/Sampler.html)
 是一个[插件扩展接口](#sdk-plugin-extension-interfaces)，负责确定哪些 Span 会被记录和采样。
 
-{{% alert %}} 默认情况下，`SdkTracerProvider` 配置了 `ParentBased(root=AlwaysOn)` 采样器。
-这意味着，除非调用应用程序执行了采样操作，否则 100% 的 Span 都会被采样。
-如果这种方式产生的信息过多或成本过高，可以更换采样器。 {{% /alert %}}
+> [!NOTE]
+>
+> 默认情况下，`SdkTracerProvider` 配置了 `ParentBased(root=AlwaysOn)` 采样器。
+> 这意味着，除非调用应用程序执行了采样操作，否则 100% 的 Span 都会被采样。
+> 如果这种方式产生的信息过多或成本过高，可以更换采样器。
 
 SDK 内置的以及社区在 opentelemetry-java-contrib 中维护的采样器包括：
 
@@ -815,12 +818,12 @@ public class CustomMetricExporter implements MetricExporter {
 [Views](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-metrics/latest/io/opentelemetry/sdk/metrics/View.html)
 允许自定义指标流，包括更改指标名称、指标描述、指标聚合方式（例如，直方图桶边界）、要保留的属性键集合、基数（cardinality）限制等。
 
-{{% alert %}} 当多个视图匹配某个特定仪表时，视图会表现出一定程度不符合直觉的行为。
-如果一个匹配的视图更改了指标名称，而另一个匹配的视图更改了指标聚合方式，
-你可能会期望名称和聚合方式都会被更改，但实际情况并非如此。
-相反，会生成两个指标流：一个使用配置的指标名称和默认聚合方式，另一个使用原始指标名称和配置的聚合方式。
-换句话说，匹配的视图**不会合并**。为获得最佳效果，请配置具有精确选择条件的视图（即仅选择单个特定的仪表）。
-{{% /alert %}}
+> [!NOTE]
+>
+> 当多个视图匹配某个特定仪表时，视图会表现出一定程度不符合直觉的行为。如果一个匹配的视图更改了指标名称，
+> 而另一个匹配的视图更改了指标聚合方式，你可能会期望名称和聚合方式都会被更改，但实际情况并非如此。
+> 相反，会生成两个指标流：一个使用配置的指标名称和默认聚合方式，另一个使用原始指标名称和配置的聚合方式。
+> 换句话说，匹配的视图**不会合并**。为获得最佳效果，请配置具有精确选择条件的视图（即仅选择单个特定的仪表）。
 
 以下代码片段演示了 `View` 的编程式配置：
 
@@ -1400,8 +1403,98 @@ public class OtlpAuthenticationConfig {
 ```
 <!-- prettier-ignore-end -->
 
-### 测试 {#testing}
+### Benchmark {#benchmarks}
 
-TODO: 可用于测试 SDK 的工具文档
+SDK 会将 [JMH](https://github.com/openjdk/jmh) benchmark 结果发布到
+[open-telemetry.github.io/opentelemetry-java/benchmarks/](https://open-telemetry.github.io/opentelemetry-java/benchmarks/)。
+Benchmark 会在 `main` 的每次提交上运行，并使用专用裸机 runner 来尽量降低噪声。结果页面包含日期过滤、
+序列选择工具，以及指向 benchmark 源码的链接；源码中的 Javadoc 会进一步说明被测内容及原因。
+
+当前 benchmark 覆盖三个信号的**记录路径**，也就是应用线程在每次开始/结束 span、记录指标测量或发出日志时执行的热路径：
+
+| Benchmark                                    | 维度                                                                                    |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [`SpanRecordBenchmark`][span-record-src]     | span 大小、并发线程                                                                     |
+| [`MetricRecordBenchmark`][metric-record-src] | 仪器类型 + 聚合、聚合时效性、基数、并发线程                                            |
+| [`LogRecordBenchmark`][log-record-src]       | 日志记录大小、并发线程                                                                  |
+
+> [!NOTE]
+>
+> **导出路径**（批处理器 flush、导出器 I/O 等）的 benchmark 已有计划，但优先级较低，因为导出发生在热路径之外。
 
 [JSON 文件编码]: /docs/specs/otel/protocol/file-exporter/#json-file-serialization
+[span-record-src]:
+  https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/SpanRecordBenchmark.java
+[metric-record-src]:
+  https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/MetricRecordBenchmark.java
+[log-record-src]:
+  https://github.com/open-telemetry/opentelemetry-java/blob/main/sdk/all/src/jmh/java/io/opentelemetry/sdk/LogRecordBenchmark.java
+
+### 测试 {#testing}
+
+`io.opentelemetry:opentelemetry-sdk-testing` 构件提供了一组工具，可用于断言你的代码生成的遥测数据，
+而无需将数据导出到任何后端。
+
+可用组件如下：
+
+| 类                                                                                                                                                                                      | 描述                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [OpenTelemetryExtension](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/junit5/OpenTelemetryExtension.html)                  | JUnit 5 扩展，用内存导出器和 W3C trace context propagation 设置 `OpenTelemetrySdk`，将其注册为 `GlobalOpenTelemetry`，并在每个测试前重置捕获的所有遥测数据。                                         |
+| [OpenTelemetryRule](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/junit4/OpenTelemetryRule.html)                            | `OpenTelemetryExtension` 的 JUnit 4 等价物。不能用作 `@ClassRule`。                                                                                                                                  |
+| [OpenTelemetryAssertions](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/assertj/OpenTelemetryAssertions.html)               | 使用面向 OTel 的 `assertThat()` 重载扩展 AssertJ，支持 `SpanData`、`MetricData`、`LogRecordData`、`Attributes` 和 `EventData`。通过 `import static ...OpenTelemetryAssertions.assertThat` 使用。       |
+| [InMemorySpanExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemorySpanExporter.html)                    | 在内存中捕获导出的 span。                                                                                                                                                                            |
+| [InMemoryMetricReader](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemoryMetricReader.html)                    | 在内存中读取聚合后的指标。                                                                                                                                                                           |
+| [InMemoryLogRecordExporter](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/exporter/InMemoryLogRecordExporter.html)          | 在内存中捕获导出的日志记录。                                                                                                                                                                         |
+| [TestClock](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/time/TestClock.html)                                              | 可变 `Clock`，用于在测试中控制时间。传给 `SdkTracerProvider.builder().setClock(...)`。                                                                                                               |
+| [TestSpanData](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/trace/TestSpanData.html)                                       | 不运行真实插桩也能在测试中构造 `SpanData` 实例的不可变 builder。                                                                                                                                     |
+| [TestLogRecordData](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/logs/TestLogRecordData.html)                              | 用于构造 `LogRecordData` 实例的不可变 builder。                                                                                                                                                      |
+| [SettableContextStorageProvider](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-sdk-testing/latest/io/opentelemetry/sdk/testing/context/SettableContextStorageProvider.html) | 可在运行时替换 `ContextStorage` 的 `ContextStorageProvider`，适合测试上下文传播行为。                                                                                                                |
+
+#### JUnit 5 {#junit-5}
+
+`OpenTelemetryExtension` 是 JUnit 5 的推荐起点。
+
+```java
+class CoolTest {
+  @RegisterExtension
+  static final OpenTelemetryExtension otelTesting = OpenTelemetryExtension.create();
+
+  private final Tracer tracer = otelTesting.getOpenTelemetry().getTracer("test");
+
+  @Test
+  void test() {
+    tracer.spanBuilder("name").startSpan().end();
+    assertThat(otelTesting.getSpans())
+        .satisfiesExactly(span -> assertThat(span).hasName("name"));
+  }
+}
+```
+
+使用 `getSpans()`、`getMetrics()` 和 `getLogRecords()` 访问原始遥测数据。
+使用 `assertTraces()` 通过 `TracesAssert` 进行流畅的 trace 级断言。
+遥测数据会在每个测试前自动重置；`clearSpans()`、`clearMetrics()` 和 `clearLogRecords()`
+可用于在测试中途重置。
+
+#### JUnit 4 {#junit-4}
+
+`OpenTelemetryRule` 为 JUnit 4 提供相同的 API：
+
+```java
+public class CoolTest {
+  @Rule public OpenTelemetryRule otelTesting = OpenTelemetryRule.create();
+
+  private Tracer tracer;
+
+  @Before
+  public void setUp() {
+    tracer = otelTesting.getOpenTelemetry().getTracer("test");
+  }
+
+  @Test
+  public void test() {
+    tracer.spanBuilder("name").startSpan().end();
+    assertThat(otelTesting.getSpans())
+        .satisfiesExactly(span -> assertThat(span).hasName("name"));
+  }
+}
+```
