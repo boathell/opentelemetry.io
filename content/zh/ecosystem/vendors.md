@@ -2,7 +2,7 @@
 title: 厂商
 description: 原生支持 OpenTelemetry 的厂商
 aliases: [/vendors]
-default_lang_commit: b13d5dd3a9f288ab64d2af98c0b4ec1694499ef3
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 ---
 

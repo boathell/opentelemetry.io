@@ -2,7 +2,7 @@
 title: 零代码插桩配置
 linkTitle: 配置
 description: 了解如何为 Node.js 配置零代码插桩
-default_lang_commit: 115933c1b9c643c8b6cf0d413a32061cd3a1b65f
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 aliases:
   - /docs/languages/js/automatic/configuration
@@ -77,9 +77,8 @@ OTEL_NODE_ENABLED_INSTRUMENTATIONS="http,express"
 OTEL_NODE_DISABLED_INSTRUMENTATIONS="fs,grpc"
 ```
 
-{{% alert title="注意" %}}
-
-如果同时设置了这两个环境变量，`OTEL_NODE_ENABLED_INSTRUMENTATIONS` 会先被应用，然后 `OTEL_NODE_DISABLED_INSTRUMENTATIONS` 会应用到该列表。
-因此，如果同一插桩同时包含在两个列表中，该插桩将被禁用。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 如果同时设置了这两个环境变量，`OTEL_NODE_ENABLED_INSTRUMENTATIONS` 会先被应用，然后
+> `OTEL_NODE_DISABLED_INSTRUMENTATIONS` 会应用到该列表。因此，如果同一插桩同时包含在两个列表中，
+> 该插桩将被禁用。

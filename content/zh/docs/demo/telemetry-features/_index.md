@@ -2,7 +2,7 @@
 title: 遥测特性
 linkTitle: 遥测特性
 aliases: [demo_features, features]
-default_lang_commit: 911b0a6b7752c125523a85fd2e58a49d1e459f34 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -19,7 +19,7 @@ drifted_from_default: true
 
 ## 可观测方案
 
-- **[Grafana](https://grafana.com/)**：所有指标仪表盘均存储并展示在 Grafana 中。
+- **[Grafana](https://github.com/grafana/grafana)**：所有指标仪表盘均存储并展示在 Grafana 中。
 - **[Jaeger](https://www.jaegertracing.io/)**：所有生成的链路数据都会发送到 Jaeger。
 - **[OpenSearch](https://opensearch.org/)**：所有生成的日志都会发送到 Data Prepper。
   OpenSearch 用于集中管理来自各个服务的日志数据。

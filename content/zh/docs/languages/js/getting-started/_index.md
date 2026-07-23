@@ -1,7 +1,7 @@
 ---
-title: 开始
+title: 通过示例开始
 aliases: [/docs/js/getting_started]
-default_lang_commit: 06837fe15457a584f6a9e09579be0f0400593d57
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 weight: 10
 description: 开始使用适用于 Node.js 和浏览器的 OpenTelemetry。

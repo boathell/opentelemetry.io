@@ -2,7 +2,7 @@
 title: 处理敏感数据
 description: 在 OpenTelemetry 中处理敏感数据的最佳实践与指导
 weight: 100
-default_lang_commit: cd3aec37475c3eb59b6d77d8e726d49cc8ba0e58
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -87,12 +87,10 @@ transform:
         - delete_key(attributes, "user.id")
 ```
 
-{{% alert title="使用哈希进行匿名化的风险与局限性" color="warning" %}}
-
-对用户的 ID 或姓名进行哈希处理，可能无法提供你所需要的匿名化程度。因为在实践中，
-如果输入空间较小且可预测（例如纯数字的用户 ID），哈希是可以被反向推断的。
-
-{{% /alert %}}
+> [!WARNING] 使用哈希进行匿名化的风险与局限性
+>
+> 对用户的 ID 或姓名进行哈希处理，可能无法提供你所需要的匿名化程度。因为在实践中，
+> 如果输入空间较小且可预测（例如纯数字的用户 ID），哈希是可以被反向推断的。
 
 ### 截断 IP 地址 {#truncating-ip-addresses}
 

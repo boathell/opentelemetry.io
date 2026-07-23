@@ -1,11 +1,12 @@
 ---
-default_lang_commit: 2f850a610b5f7da5730265b32c25c9226dc09e5f # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
-这是 OpenTelemetry {{ $name }} 的文档。 OpenTelemetry 是一个可观测性框架，这个框架提供了
-API、SDK 以及一系列工具，用于辅助生成以及收集应用的遥测数据，比如链路、指标、日志。
-通过本文档，你将了解如何开始使用 OpenTelemetry {{ $name }}。
+欢迎阅读 OpenTelemetry {{ $name }} 文档。本节介绍如何结合 {{ $name }} 使用
+OpenTelemetry API 和 SDK 生成并收集指标、日志、链路等遥测数据。
+
+这些页面旨在帮助你开始使用 OpenTelemetry {{ $name }}，并了解其当前能力和状态。
 
 ## 状态以及版本发布 {#status-and-releases}
 

@@ -2,10 +2,10 @@
 title: 应用服务器配置
 linkTitle: 应用服务器配置
 description: 如何为 Java 应用服务器定义代理路径
-default_lang_commit: 086442fd859d3a316aac2b33aa7c97a4ac92079c
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 215
-cSpell:ignore: asadmin Glassfish Payara setenv
+cSpell:ignore: asadmin Glassfish Payara setenv wildfly
 ---
 
 在使用 Java 代理对运行在 Java 应用服务器上的应用程序进行插桩时，必须将 `javaagent` 路径添加到 JVM 参数中。
@@ -187,11 +187,9 @@ $ java -javaagent:path/to/opentelemetry-javaagent.jar \
 - [`tomcat`](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/library/tomcat.md)
 - [`wildfly`](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/library/wildfly.md)
 
-{{% alert title="注意" %}}
-
-此列表并不全面，其他 JMX 目标系统也受支持。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 此列表并不全面，其他 JMX 目标系统也受支持。
 
 有关从每个应用服务器提取的指标列表，请选择前面的名称，
 或参考[其他详细信息和自定义功能](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/jmx-metrics#predefined-metrics)。

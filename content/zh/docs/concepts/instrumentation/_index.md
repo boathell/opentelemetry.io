@@ -3,7 +3,7 @@ title: 插桩
 description: OpenTelemetry 如何促进插桩
 aliases: [instrumenting]
 weight: 15
-default_lang_commit: deb98d0648c4833d9e9d77d42e91e2872658b50c # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 

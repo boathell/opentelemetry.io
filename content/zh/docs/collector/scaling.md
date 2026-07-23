@@ -1,10 +1,9 @@
 ---
 title: Collector 扩容
 weight: 26
-default_lang_commit: 5077159e85e205f0f7ba9a95f8a507b94c01a398
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
-# prettier-ignore
-cSpell:ignore: fluentd hostmetrics Linkerd loadbalancer loadbalancing statefulset
+cSpell:ignore: fluentd Linkerd loadbalancer loadbalancing sharded statefulset
 ---
 
 在使用 OpenTelemetry Collector 规划可观测性数据收集管道时，你应当考虑如何随着遥测数据收集量的增长来扩容这个管道。
@@ -47,7 +46,7 @@ Collector 会在内存中排队等待工作组件可用来发送数据。如果�
 以直方图 `otelcol_loadbalancer_backend_latency` 的形式暴露。你可以据此判断各后端处理请求的时间是否相近：
 若某个后端特别慢，可能是 Collector 之外的问题。
 
-对于抓取类型的接收器，例如 Prometheus 接收器，一旦抓取所有目标所需的时间接近或超过抓取间隔，
+对于抓取类型的接收器，例如 `host_metrics` 和 Prometheus 接收器，一旦抓取所有目标所需的时间接近或超过抓取间隔，
 就需要对抓取进行扩容或分片。此时，应增加更多抓取程序，通常是新的 Collector 实例。
 
 ### 何时不能扩容 {#when-not-to-scale}
@@ -179,7 +178,7 @@ spec:
 
 ### 扩容抓取程序 {#scaling-the-scrapers}
 
-某些接收器会主动从外部获取遥测数据，例如 Hostmetrics 和 Prometheus 接收器。获取主机指标通常无需扩容，
+某些接收器会主动从外部获取遥测数据，例如 `host_metrics` 和 Prometheus 接收器。获取主机指标通常无需扩容，
 但若要抓取成千上万个端点的指标，就需要对 Prometheus 接收器进行扩容。但不能简单地复制配置增加实例，
 否则所有 Collector 都会尝试抓取相同的端点，导致数据重复或乱序。
 

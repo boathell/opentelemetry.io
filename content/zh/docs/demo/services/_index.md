@@ -1,7 +1,7 @@
 ---
 title: 服务列表
 aliases: [service_table, service-table]
-default_lang_commit: 6588437286e916c2eb44a721161ce46c21f1706b
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 ---
 
@@ -15,11 +15,13 @@ drifted_from_default: true
 | [checkout](checkout/)                 | Go            | 获取用户购物车信息，准备订单，并协调付款、发货以及发送邮件通知的流程。             |
 | [currency](currency/)                 | C++           | 将一种货币金额转换为另一种货币。使用从欧洲央行获取的实时汇率，是请求量最高的服务。 |
 | [email](email/)                       | Ruby          | 向用户发送订单确认邮件（模拟服务）。                                               |
+| [flagd-ui](flagd-ui/)                 | Elixir        | 允许切换和编辑功能标志。                                                           |
 | [fraud-detection](fraud-detection/)   | Kotlin        | 分析传入订单并检测欺诈行为（模拟服务）。                                           |
 | [frontend](frontend/)                 | TypeScript    | 提供一个 HTTP 服务器以服务网站页面。无需注册/登录，并会为所有用户自动生成会话 ID。 |
 | [load-generator](load-generator/)     | Python/Locust | 持续向前端发送请求，模拟真实用户的购物流程。                                       |
 | [payment](payment/)                   | JavaScript    | 使用提供的信用卡信息（模拟服务）扣款并返回交易 ID。                                |
 | [product-catalog](product-catalog/)   | Go            | 从 JSON 文件中提供商品列表，并支持搜索商品及获取单个商品信息。                     |
+| [product-reviews](product-reviews/)   | Python        | 基于商品描述和评论返回商品评论，并回答与特定商品相关的问题。                       |
 | [quote](quote/)                       | PHP           | 根据需要配送的商品数量计算运费。                                                   |
 | [recommendation](recommendation/)     | Python        | 根据购物车中的商品推荐其他商品。                                                   |
 | [shipping](shipping/)                 | Rust          | 根据购物车内容估算运费，并将商品发往指定地址（模拟服务）。                         |

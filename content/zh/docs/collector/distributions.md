@@ -1,7 +1,7 @@
 ---
 title: 发行版
 weight: 25
-default_lang_commit: b13d5dd3a9f288ab64d2af98c0b4ec1694499ef3 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 

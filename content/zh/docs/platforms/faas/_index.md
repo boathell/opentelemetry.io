@@ -4,7 +4,7 @@ linkTitle: FaaS
 description: >-
   OpenTelemetry 支持多种方法监控不同云服务商提供的功能即服务（FaaS）
 redirects: [{ from: /docs/faas/*, to: ':splat' }] # cSpell:disable-line
-default_lang_commit: a18833df3c17db379911a796f1b0a549c4d8f10f # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 

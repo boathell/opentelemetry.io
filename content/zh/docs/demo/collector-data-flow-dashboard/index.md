@@ -1,6 +1,6 @@
 ---
 title: Collector 数据流仪表盘
-default_lang_commit: d1d5bbbbab9f7c6a485e3a9e0d0137bc0f5f4f94
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 

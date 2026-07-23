@@ -2,7 +2,7 @@
 title: Baggage（行李）
 weight: 4
 description: 在信号之间传递的上下文信息。
-default_lang_commit: 8a5b880c16d49257a147c2c3ec4a6ef6fcee8e20
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 ---
 
@@ -62,6 +62,6 @@ Span、指标或日志上的属性关联，除非你显式地将其添加。
 [Span 属性](../traces/#attributes)中，因此一些语言提供了
 Baggage Span Processor，可在创建 Span 时将 Baggage 中的数据作为属性添加。
 
-> 更多信息，请参阅 [Baggage 规范][baggage specification]。
+> 更多信息，请参阅 [Baggage 规范][baggage specification][]。
 
 [baggage specification]: /docs/specs/otel/overview/#baggage-signal

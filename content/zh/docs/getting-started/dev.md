@@ -1,7 +1,7 @@
 ---
 title: 开发人员入门
 linkTitle: Dev
-default_lang_commit: e771c886739c4847b332b74f24b09d2769aab875
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -20,6 +20,8 @@ API 手动为你自己的代码添加插桩——我们建议你先学习以下�
 如果你开发的是被其他软件作为依赖项使用的库、框架或中间件，我们建议你了解如何原生提供可观测性数据：
 
 - [如何为我的库添加原生插桩？](../../concepts/instrumentation/libraries/)
+
+如果你想要实际体验这些功能，我们的[官方演示库提供了一套完整的应用](/ecosystem/demo/)，非常适合实践学习。
 
 接下来，你可以深入了解一些你会用到的[编程语言](../../languages/)文档：
 

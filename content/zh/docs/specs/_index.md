@@ -22,6 +22,11 @@ redirects:
   # 语义约定
   - from: semconv/resource/deployment_environment
     to: semconv/resource/deployment-environment
-default_lang_commit: 880560388fab20d661f7c093df08ae36ea453203
+# 在移入规范页面前临时使用
+cascade:
+  - sidebar_root_for: self
+    target:
+      path: /docs/specs/{otel,semconv}
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 ---

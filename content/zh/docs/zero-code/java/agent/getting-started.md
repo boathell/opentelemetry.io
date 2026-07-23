@@ -1,7 +1,7 @@
 ---
 title: 快速开始
 weight: 1
-default_lang_commit: 2cb66a7e093114cfe06eb70dbca46abbbee45ef2
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 cSpell:ignore: Dotel
 ---

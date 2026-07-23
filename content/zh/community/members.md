@@ -1,10 +1,9 @@
 ---
 title: OpenTelemetry 项目的成员
 linkTitle: 成员
-weight: 30
-default_lang_commit: b13d5dd3a9f288ab64d2af98c0b4ec1694499ef3
+weight: 50
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
-cSpell:ignore: triagers
 ---
 
 OpenTelemetry 社区由来自不同背景的众多个人组成，他们共同推动项目的[愿景与使命](/community/mission/)的实现。

@@ -3,13 +3,13 @@ title: JavaScript
 description: >-
   <img width="35" class="img-initial otel-icon" src="/img/logos/32x32/JS_SDK.svg"
   alt="JavaScript"> OpenTelemetry 在 JavaScript 中的特定语言实现（适用于 Node.js 和浏览器）。
-aliases: [/js, /js/metrics, /js/tracing]
-default_lang_commit: 3d401ad8e2e5d528c107d83d202b4c6f62c020ef # patched
+aliases: [/js/metrics, /js/tracing]
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 redirects:
   - { from: /js/*, to: ':splat' }
   - { from: /docs/js/*, to: ':splat' }
-weight: 20
+weight: 160
 ---
 
 {{% docs/languages/index-intro js /%}}

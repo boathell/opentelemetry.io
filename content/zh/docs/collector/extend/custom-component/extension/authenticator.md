@@ -1,9 +1,11 @@
 ---
 title: 构建认证器扩展
-weight: 40
-aliases: [/docs/collector/custom-auth]
+linkTitle: 认证器
+weight: 100
+aliases:
+  - /docs/collector/custom-auth
+  - /docs/collector/building/authenticator-extension
 default_lang_commit: c6df1ca98613ce886d3ea5ecb7ea50d02a31f18a # patched
-drifted_from_default: file not found
 cSpell:ignore: configauth oidc
 ---
 

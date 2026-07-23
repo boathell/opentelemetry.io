@@ -1,10 +1,10 @@
 ---
 title: 使用指标和链路诊断内存泄漏
 linkTitle: 诊断内存泄漏
-default_lang_commit: 2571ec5a1e17744982e8dc6efe1fdf3115d0ebbc
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 aliases:
-  - ../scenarios/recommendation-cache/
+  - ../scenarios/recommendation-cache
   - ../scenarios/recommendation_cache
 ---
 

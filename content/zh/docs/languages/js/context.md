@@ -1,7 +1,7 @@
 ---
 title: 上下文
 description: OpenTelemetry JavaScript 上下文 API 文档
-default_lang_commit: 2c3d80cad4fa99a5fb46ef550170ea4579fa50ec
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 aliases: [api/context]
 weight: 60
@@ -11,6 +11,11 @@ weight: 60
 例如，当系统接收到请求并启动一个追踪 Span 时，该 Span 必须能够被后续创建其子 Span 的组件所访问。
 为解决该问题，OpenTelemetry 会将追踪 Span 存储在上下文中。
 本文档介绍了适用于 JavaScript 的 OpenTelemetry 上下文 API，以及具体使用方法。
+
+更多信息：
+
+- [上下文规范](/docs/specs/otel/context/)
+- [上下文 API 参考](https://open-telemetry.github.io/opentelemetry-js/interfaces/_opentelemetry_api._opentelemetry_api.ContextAPI.html)
 
 ## 上下文管理器 {#context-manager}
 

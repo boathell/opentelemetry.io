@@ -3,7 +3,7 @@ title: 需要采取的行动 - Slack 工作区将于 6 月 20 日（星期五）
 linkTitle: Slack 工作区变更
 date: 2025-06-17
 author: OpenTelemetry 维护者
-default_lang_commit: 881be59002ff3c840ea147358bc05147d2d629e3
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 ---
 
@@ -17,7 +17,7 @@ CNCF 的 Slack 工作区将于 **2025 年 6 月 20 日（星期五）** 从企�
 - **导出私密频道历史记录和私信内容。** 免费版 Slack 仅保留过去 90 天的消息记录。
   到了星期五，您将无法访问超过 90 天的历史消息。CNCF 将备份所有公开频道的历史记录。
   如果您有想要保留的私密频道或私信内容，请根据
-  [CNCF 提供的指南](https://github.com/cncf/foundation/blob/main/policies-guidance/slack-backup.md)导出并在本地保存内容。
+  [CNCF 提供的指南](https://github.com/cncf/foundation/blob/268daffb181e0cb2bc36947039c0400c68e506f7/policies-guidance/slack-backup.md?from_branch=main)导出并在本地保存内容。
 
 - **备份文件。** 如果您在 Slack 中保存了文件，这些文件将会被删除！请在星期五之前下载并保存至 GitHub 或 Google Docs。
 

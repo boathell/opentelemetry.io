@@ -2,7 +2,7 @@
 title: 零代码插桩
 redirects: [{ from: 'net/*', to: 'dotnet/:splat' }]
 weight: 265
-default_lang_commit: 179f03bf118e1e8a3cc195ab56fc09d85c476394 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 

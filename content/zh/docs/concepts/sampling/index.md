@@ -2,7 +2,7 @@
 title: 采样
 description: 了解采样以及 OpenTelemetry 中可用的各种采样选项。
 weight: 80
-default_lang_commit: deb98d0648c4833d9e9d77d42e91e2872658b50c # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 

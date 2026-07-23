@@ -1,7 +1,7 @@
 ---
 title: 公告
 # cascade is omitted because it is for the en locale only.
-redirects: [{ from: '*', to: '?' }]
-default_lang_commit: 0b7c6aeafe53e44fdeb64ed2c7bdb42e88f35802 # patched
+redirects: [{ from: '*', to: '? 302' }]
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---

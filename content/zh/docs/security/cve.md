@@ -1,7 +1,7 @@
 ---
 title: 常见漏洞与暴露（CVE）
 weight: 100
-default_lang_commit: f35b3300574b428f94dfeeca970d93c5a6ddbf35 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -43,7 +43,7 @@ CVE 列表。原始数据存放在 [sig-security](https://github.com/open-teleme
     function renderTable(data) {
       var table = document.getElementById('cve-table').querySelector('tbody');
 
-      data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      data.sort((a, b) => b.cve_id.localeCompare(a.cve_id));
 
       data.forEach(item => {
         var row = table.insertRow();

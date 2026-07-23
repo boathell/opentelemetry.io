@@ -1,7 +1,7 @@
 ---
 title: JavaScript 零代码插桩
 linkTitle: JavaScript
-default_lang_commit: 55f8de69ad3cf54f24243c200f70cd0b3a608ad4
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 description: 无需修改源代码即可从应用程序捕获遥测数据
 aliases: [/docs/languages/js/automatic]
@@ -64,10 +64,8 @@ node app.js
 
 默认级别是 `info`。
 
-{{% alert title="注意" %}}
-
-- 在生产环境中，建议将 `OTEL_LOG_LEVEL` 设置为 `info`。
-- 无论环境或调试级别如何，日志始终发送到 `console`。
-- 调试日志非常详细，可能会对应用程序的性能产生负面影响。仅在需要时启用调试日志。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> - 在生产环境中，建议将 `OTEL_LOG_LEVEL` 设置为 `info`。
+> - 无论环境或调试级别如何，日志始终发送到 `console`。
+> - 调试日志非常详细，可能会对应用程序的性能产生负面影响。仅在需要时启用调试日志。

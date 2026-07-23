@@ -2,20 +2,23 @@
 title: Serverless
 weight: 100
 description: 使用 OpenTelemetry JavaScript 为 Serverless 函数添加插桩
-default_lang_commit: 8dad29e2443b7c8739f3be322e5d5eec3baf999f
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: otelwrapper
 ---
 
 本指南展示了如何开始使用 OpenTelemetry 插桩库追踪 Serverless 函数。
 
+> [!NOTE]
+>
+> OpenTelemetry 文档假定编译后的应用以
+> [CommonJS](https://nodejs.org/api/modules.html#modules-commonjs-modules) 运行。
+
 ## AWS Lambda {#aws-lambda}
 
-{{% alert title="注意" %}}
-
-你也可以使用[社区提供的 Lambda 层](/docs/platforms/faas/lambda-auto-instrument/)自动为 AWS Lambda 函数添加插桩。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 你也可以使用[社区提供的 Lambda 层](/docs/platforms/faas/lambda-auto-instrument/)自动为 AWS Lambda 函数添加插桩。
 
 以下内容展示了如何使用 Lambda 包装器和 OpenTelemetry 手动为 AWS Lambda 函数添加插桩，并将链路发送到配置的后端。
 

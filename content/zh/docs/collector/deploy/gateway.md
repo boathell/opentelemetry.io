@@ -1,9 +1,10 @@
 ---
 title: 网关
+linkTitle: 网关模式
 description: 为什么以及如何将信号发送到单个 OTLP 端点，并从 OTLP 端点发送到后端
-weight: 3
+aliases: [/docs/collector/deployment/gateway]
+weight: 300
 default_lang_commit: 219d54eb41a768f8fa6058616177e58032d089b5 # patched
-drifted_from_default: file not found
 # prettier-ignore
 cSpell:ignore: filelogreceiver hostmetricsreceiver hostnames loadbalancer loadbalancing resourcedetectionprocessor
 ---

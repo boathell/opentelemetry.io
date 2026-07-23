@@ -2,7 +2,7 @@
 title: 故障排查
 description: Collector 故障排查建议
 weight: 25
-default_lang_commit: 00927d66af2f5f9e6d2b6fc90ce77341c3cf9033
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: confmap pprof tracez zpages
 ---
@@ -249,6 +249,12 @@ Collector 或其他组件之间传递时，都应验证以下内容：
 - 下游组件的配置如何？
 - 是否存在网络策略阻止数据进出？
 
+## Kubernetes 环境中的故障排查 {#troubleshooting-in-kubernetes-environments}
+
+在 Kubernetes 上运行 OpenTelemetry Collector 时，你可以使用
+[临时调试容器](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/#ephemeral-container)
+来调查与 Collector 相关的问题。
+
 ## 常见的 Collector 问题 {#common-collector-issues}
 
 本节介绍如何解决常见的 Collector 问题。
@@ -264,9 +270,9 @@ Collector 可能因以下常见原因丢失数据：
 - Collector 配置不当，处理和导出数据的速度低于接收速度。
 - 导出目标不可用或接收速度太慢。
 
-为缓解丢失情况，请配置
-[`batch` 处理器](https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/batchprocessor/README.md)。
-另外，还可能需要在启用的导出器上配置[排队重试选项](https://github.com/open-telemetry/opentelemetry-collector/tree/main/exporter/exporterhelper#configuration)。
+为缓解丢失情况，请在启用的导出器上配置[排队重试选项](https://github.com/open-telemetry/opentelemetry-collector/tree/main/exporter/exporterhelper#configuration)，
+尤其是
+[发送队列批处理设置](https://github.com/open-telemetry/opentelemetry-collector/tree/main/exporter/exporterhelper#sending-queue-batch-settings)。
 
 #### Collector 收不到数据 {#collector-is-not-receiving-data}
 

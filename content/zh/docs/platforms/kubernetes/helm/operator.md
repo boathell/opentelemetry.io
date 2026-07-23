@@ -1,7 +1,7 @@
 ---
 title: OpenTelemetry Operator Chart
 linkTitle: Operator Chart
-default_lang_commit: c8c0a255c51e0ba22f89601f81842944a4d673bf
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 ---
 
@@ -19,8 +19,11 @@ drifted_from_default: true
 
 要安装发布名称为 `my-opentelemetry-operator` 的 Chart，请运行以下命令：
 
-```console
+```shell
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+```
+
+```shell
 helm install my-opentelemetry-operator open-telemetry/opentelemetry-operator \
   --set "manager.collectorImage.repository=otel/opentelemetry-collector-k8s" \
   --set admissionWebhooks.certManager.enabled=false \

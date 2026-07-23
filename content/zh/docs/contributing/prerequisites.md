@@ -3,7 +3,7 @@ title: 前置条件
 description: 为了参与贡献，你需要熟悉以下技术和工具。
 aliases: [requirements]
 weight: 1
-default_lang_commit: adc4264c2926e3d767b6a56affb19fb4ae3f2a22
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 ---
 
@@ -32,6 +32,6 @@ drifted_from_default: true
 
 有关 OpenTelemetry 社区的通用指南，包括角色和预期，请参阅 [OpenTelemetry 新贡献者指南][NCG]。
 
-[CLA]: https://docs.linuxfoundation.org/lfx/easycla/contributors
+[CLA]: https://docs.linuxfoundation.org/lfx/easycla/v2-current/contributors
 [CoC]: https://github.com/cncf/foundation/blob/main/code-of-conduct.md
 [NCG]: https://github.com/open-telemetry/community/blob/main/guides/contributor/README.md

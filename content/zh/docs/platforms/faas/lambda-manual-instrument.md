@@ -2,7 +2,7 @@
 title: Lambda 手动插桩
 weight: 11
 description: 使用 OpenTelemetry 手动插桩 Lambda
-default_lang_commit: 06837fe15457a584f6a9e09579be0f0400593d57 # patched (links, formatting)
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 

@@ -1,8 +1,9 @@
 ---
 title: Spring Boot 启动器
-default_lang_commit: 8c61967612481a3b8d48926cfaa3c92ce7c46906
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 aliases:
+  - /docs/languages/java/spring-boot
   - /docs/languages/java/automatic/spring-boot
   - /docs/zero-code/java/agent/spring-boot
   - /docs/zero-code/java/spring-boot
@@ -18,3 +19,4 @@ aliases:
    - 已在使用其他 Java 监控代理的场景，因为 OpenTelemetry Java 代理可能与其他代理存在兼容性问题
    - 可通过 **Spring Boot 配置文件**（`application.properties`、`application.yml`）进行配置，
      这种配置方式与 OpenTelemetry Java 代理不兼容
+   - 使用 `application.yaml` 中的结构化 YAML 格式进行**[声明式配置](declarative-configuration/)**

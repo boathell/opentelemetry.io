@@ -2,7 +2,7 @@
 title: 应用要求
 linkTitle: 应用
 aliases: [application_requirements]
-default_lang_commit: beee9035dba8128dc3b970aa73e8b2a8d17d16dc
+default_lang_commit: fc509b751d6882b99824ea78a1dd8e638dd9055a
 drifted_from_default: true
 ---
 
