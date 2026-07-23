@@ -4,17 +4,19 @@ linkTitle: 开发设置与更多内容
 description: 了解如何为本网站设置开发环境。
 what-next: >
   你现在已经可以开始[构建](#build)、[提供](#serve)并更新网站文件。
+  有关如何提交更改的详细信息，请参阅[提交内容](../pull-requests)。
 weight: 60
-default_lang_commit: adc4264c2926e3d767b6a56affb19fb4ae3f2a22 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
+cSpell:ignore: TOCSS
 ---
 
-{{% alert title="支持的构建环境" color=warning %}}
-
-我们正式支持在基于 Linux 的环境和 macOS 上进行构建。至于
-[DevContainers](#devcontainers) 等其他环境，我们尽力提供支持。
-
-{{% /alert %}}
+> [!WARNING] 支持的构建环境
+>
+> 我们正式支持在基于 Linux 的环境和 macOS 上进行构建。至于
+> [DevContainers](#devcontainers) 等其他环境，我们尽力提供支持。
+> 在 Windows 上构建时，可以使用 Windows Subsystem for Linux 命令行 [WSL][]
+> 按类似 Linux 的步骤操作。
 
 以下说明将指导你如何为本网站设置开发环境。
 
@@ -62,7 +64,8 @@ Gitpod 会自动为你安装与仓库相关的依赖包。
     nvm install
     ```
 
-    若需在 Windows 上[安装 Node.js][nodejs-win]，使用 [nvm-windows][]：
+    若需在 Windows 上[安装 Node.js][nodejs-win]，使用 [nvm-windows][]。
+    对下面的命令，我们建议使用 `cmd`，而不是 Windows PowerShell：
 
     ```cmd
     nvm install lts && nvm use lts
@@ -86,6 +89,27 @@ npm run build
 ```
 
 生成的站点文件将位于 `public` 目录中。
+
+> [!IMPORTANT]
+>
+> 如果你看到类似下面的构建或服务命令**错误**：
+>
+> ```log
+> ERROR error building site: ...[long message]... TOCSS: failed to transform "/scss/main.scss" (text/x-scss)
+> ```
+>
+> 或者：
+>
+> ```log
+> ERROR failed to load modules: module "github.com/FortAwesome/Font-Awesome" not found
+> ```
+>
+> 这通常是因为你没有完成[本地开发设置](#local-setup)中的所有步骤。
+> 尤其是请重新运行：
+>
+> ```sh
+> npm install
+> ```
 
 ### 启动本地服务 {#serve}
 
@@ -112,12 +136,14 @@ npm run serve:netlify
 
 本网站的构建依赖于以下内容：
 
-- 位于 `content/`、`static/` 等目录下的文件，遵循 [Hugo][] 的默认规则；
-- 在 [hugo.yaml][] 中通过 `mounts` 字段定义的挂载点。这些挂载点来源于
-  [content-modules][] 目录下的 Git 子模块，或是经过预处理后存放在 `tmp/` 目录中的内容，且仅限这两处来源。
+- 位于 `content/`、`static/` 等目录下的文件，遵循 [Hugo][] 的默认规则。
+- 由 Hugo [配置][config]在 `config/_default/module-template.yaml` 中定义的挂载点。
+  这些挂载点来源于 [content-modules][] 目录下的 Git 子模块，或是经过预处理后存放在
+  `tmp/` 目录中的内容，且仅限这两处来源。
 
-[hugo.yaml]: https://github.com/open-telemetry/opentelemetry.io/blob/bc94737/hugo.yaml
-[content-modules]: https://github.com/open-telemetry/opentelemetry.io/tree/main/content-modules
+[config]: https://github.com/open-telemetry/opentelemetry.io/tree/main/config
+[content-modules]:
+  https://github.com/open-telemetry/opentelemetry.io/tree/main/content-modules
 
 ### 子模块更改 {#submodule-changes}
 
@@ -139,6 +165,51 @@ CI 脚本在每次执行时都会拉取最新的子模块。如果你不希望�
 - [Gitpod](https://ona.com/docs/ona/configuration/devcontainer/overview)
 - [VSCode](https://code.visualstudio.com/docs/devcontainers/containers#_installation)
 
+## 工具 {#tools}
+
+### Code-excerpter {#code-excerpter}
+
+对于需要与仓库源文件保持同步的代码片段，请使用 [code-excerpter][]。
+任何语言环境的站点页面都可以包含 code excerpt，但使用它们的原创内容在
+`content/en` 下以英文编写，再由本地化团队更新到各自语言。
+
+在英文源页面中，将 file excerpt 指令放在它会更新的围栏代码块之前：
+
+````md
+<?code-excerpt path-base="examples/java/getting-started"?>
+
+<?code-excerpt "src/main/java/otel/DiceApplication.java" from="@SpringBootApplication"?>
+
+```java
+@SpringBootApplication
+public class DiceApplication {
+  public static void main(String[] args) {
+    SpringApplication app = new SpringApplication(DiceApplication.class);
+    app.setBannerMode(Banner.Mode.OFF);
+    app.run(args);
+  }
+}
+```
+````
+
+当多个 excerpt 来自同一目录时，可以在页面顶部附近使用一次可选的 `path-base` 指令。
+关于 `code-excerpt` 指令语法的详细信息，请参阅 [code-excerpter][] readme。
+
+请编辑源文件或指令，**不要编辑围栏代码**。然后运行以下 [npm 脚本](/site/build/npm-scripts/)：
+
+```sh
+npm run fix:code-excerpts
+```
+
+要检查 code excerpt 是否最新，请运行：
+
+```sh
+npm run check:code-excerpts
+```
+
+[code-excerpter]: https://github.com/chalin/code-excerpter
+
+<!-- prettier-ignore-start -->
 [clone]: https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository
 [codespaces]: https://docs.github.com/en/codespaces
 [cs-devc]: https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/adding-a-dev-container-configuration/introduction-to-dev-containers#about-dev-containers
@@ -152,7 +223,7 @@ CI 脚本在每次执行时都会拉取最新的子模块。如果你不希望�
 [netlify]: https://netlify.com
 [nodejs-rel]: https://nodejs.org/en/about/previous-releases
 [nodejs-win]: https://docs.microsoft.com/en-us/windows/dev-environment/javascript/nodejs-on-windows
-[nvm]: https://github.com/nvm-sh/nvm/blob/master/README.md#installing-and-updating
 [nvm-windows]: https://github.com/coreybutler/nvm-windows
-
-<!-- markdownlint-disable link-image-reference-definitions -->
+[nvm]: https://github.com/nvm-sh/nvm/blob/master/README.md#installing-and-updating
+[WSL]: https://learn.microsoft.com/en-us/windows/wsl/install
+<!-- prettier-ignore-end -->
