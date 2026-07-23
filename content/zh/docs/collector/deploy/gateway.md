@@ -1,12 +1,11 @@
 ---
-title: 网关
+title: 网关部署模式
 linkTitle: 网关模式
 description: 为什么以及如何将信号发送到单个 OTLP 端点，并从 OTLP 端点发送到后端
 aliases: [/docs/collector/deployment/gateway]
 weight: 300
-default_lang_commit: 219d54eb41a768f8fa6058616177e58032d089b5 # patched
-# prettier-ignore
-cSpell:ignore: filelogreceiver hostmetricsreceiver hostnames loadbalancer loadbalancing resourcedetectionprocessor
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
+cSpell:ignore: hostnames loadbalancer loadbalancing resourcedetectionprocessor
 ---
 
 网关 Collector 的部署模式涉及各类应用（或其他 Collector）将遥测数据发送到一个或多个
@@ -31,6 +30,8 @@ Collector 配置了带有[基于链路 ID/服务名感知的负载均衡导出�
 3. 这些 Collector 被配置为将遥测数据发送到一个或多个后端。
 
 ## 示例 {#examples}
+
+以下示例展示了如何使用常见组件配置网关 Collector。
 
 ### NGINX 作为“开箱即用”负载均衡器 {#nginx-as-an-out-of-the-box-load-balancer}
 
@@ -182,30 +183,6 @@ service:
 负载均衡导出器会生成一些指标，包括 `otelcol_loadbalancer_num_backends` 和
 `otelcol_loadbalancer_backend_latency`，可用于 OTLP 端点 Collector 的健康和性能监控。
 
-## Collector 作为代理和网关的组合部署 {#combined-deployment-of-collectors-as-agents-and-gateways}
-
-采用多个 OpenTelemetry Collector 的部署通常同时运行 Collector
-作为网关和作为[代理](/docs/collector/deploy/agent/)。
-
-下图展示了这种组合部署的架构：
-
-- 使用代理部署模式（运行在每个主机上，类似于 Kubernetes DaemonSet）运行的 Collector，
-  从主机上运行的服务以及主机遥测（如主机指标和日志抓取）中收集遥测数据。
-- 使用网关部署模式运行的 Collector 来处理数据，如过滤、采样以及导出到后端等。
-
-![gateway](/docs/collector/deploy/other/agent-to-gateway/otel-gateway-arch.svg)
-
-这种组合部署模式在以下情况下是必要的：当 Collector 中使用的组件需要在每台主机上唯一，
-或者需要获取仅在应用运行的同一主机上可用的信息时：
-
-- 像 [`hostmetricsreceiver`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver)
-  或 [`filelogreceiver`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/filelogreceiver)
-  这样的接收器需要在每个主机实例上唯一运行。运行多个实例会导致数据重复。
-
-- 像 [`resourcedetectionprocessor`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor)
-  这样的处理器用于添加有关主机、Collector 以及正在运行的应用的信息。如果在远程机器上的
-  Collector 中运行它们，会导致数据不准确。
-
 ## 权衡 {#tradeoffs}
 
 优点：
@@ -252,3 +229,8 @@ OTLP 内的所有指标数据流必须具有[单一写入方](/docs/specs/otel/m
 - 使用 [Kubernetes 属性处理器](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)为不同的
   Kubernetes 资源添加标签。
 - 使用[资源检测处理器](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/resourcedetectionprocessor/README.md)从主机检测资源信息并收集资源元数据。
+
+## 后续步骤 {#next-steps}
+
+了解如何[组合](/docs/collector/deploy/other/agent-to-gateway/) agent 和 gateway
+模式，创建稳健、可扩展的 Collector 架构。
