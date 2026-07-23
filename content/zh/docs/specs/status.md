@@ -3,7 +3,7 @@ title: 规范状态概览
 linkTitle: 状态
 aliases: [otel/status]
 weight: -10
-default_lang_commit: 880560388fab20d661f7c093df08ae36ea453203
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -30,6 +30,7 @@ OpenTelemetry 是基于各种信号逐一开发的。链路追踪、指标、Bag
 - **实验性（Experimental）**组件已发布并可进行测试。
 - **稳定（Stable）**组件向后兼容，并享有长期支持。
 - **弃用（Deprecated）**组件仍然稳定，但未来可能被移除。
+- **移除（Removed）**组件已不再属于规范的一部分。
 
 有关生命周期和长期支持的完整定义，
 参阅[版本管理与稳定性](/docs/specs/otel/versioning-and-stability/)。
@@ -47,6 +48,9 @@ OpenTelemetry 是基于各种信号逐一开发的。链路追踪、指标、Bag
 ### 链路追踪 {#tracing}
 
 - [规范][tracing]
+- {{% spec_status "API" "otel/trace/api" %}}
+- {{% spec_status "SDK" "otel/trace/sdk" %}}
+- {{% spec_status "Protocol" "otlp" "/document-status.*for.*trace" %}}
 - 备注：
   - 链路追踪规范现已完全稳定，并纳入长期支持范围。
   - 链路追踪规范仍可扩展，但必须保持向后兼容。
@@ -55,6 +59,9 @@ OpenTelemetry 是基于各种信号逐一开发的。链路追踪、指标、Bag
 ### 指标 {#metrics}
 
 - [规范][metrics]
+- {{% spec_status "API" "otel/metrics/api" %}}
+- {{% spec_status "SDK" "otel/metrics/sdk" %}}
+- {{% spec_status "Protocol" "otlp" "/document-status.*for.*metric" %}}
 - 备注：
   - OpenTelemetry 各项指标正在积极开发中。
   - 数据模型已稳定，并作为 OTLP 协议的一部分发布。
@@ -64,6 +71,7 @@ OpenTelemetry 是基于各种信号逐一开发的。链路追踪、指标、Bag
 ### Baggage
 
 - [规范][baggage]
+- {{% spec_status "API" "otel/baggage/api" %}}
 - **SDK：** 稳定
 - **协议：** 不适用
 - 备注：
@@ -74,6 +82,9 @@ OpenTelemetry 是基于各种信号逐一开发的。链路追踪、指标、Bag
 ### 日志 {#logging}
 
 - [规范][logging]
+- {{% spec_status "Bridge API" "otel/logs/api" %}}
+- {{% spec_status "SDK" "otel/logs/sdk" %}}
+- {{% spec_status "Protocol" "otlp" "/document-status.*for.*log" %}}
 - 备注：
   - [日志数据模型][logs data model]已作为 OpenTelemetry 协议的一部分发布。
   - 多种数据格式的日志处理已通过 Stanza 捐赠集成至 Collector。
@@ -87,6 +98,7 @@ OpenTelemetry 是基于各种信号逐一开发的。链路追踪、指标、Bag
 ### 分析配置 {#profiles}
 
 - [规范][profiles]
+- {{% spec_status "Protocol" "otlp" "/document-status.*for.*profiles" %}}
 
 [baggage]: /docs/specs/otel/baggage/
 [event semantic conventions]: /docs/specs/semconv/general/events/

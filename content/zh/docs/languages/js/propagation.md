@@ -1,7 +1,7 @@
 ---
 title: 传播
 description: 上下文传播 JS SDK
-default_lang_commit: 1aa53278c92dd763c43c42c3b0383d572db54337
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 65
 cSpell:ignore: rolldice
@@ -19,11 +19,9 @@ cSpell:ignore: rolldice
 
 如果你遵循了[入门指南](../getting-started/nodejs)，你可以创建一个客户端应用程序来查询 `/rolldice` 端点。
 
-{{% alert title="备注" color="warning" %}}
-
-你也可将本示例与其他任意语言快速入门指南中的示例应用整合使用。关联功能在不同编程语言编写的应用间均可生效，且无任何差异。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 你也可将本示例与其他任意语言快速入门指南中的示例应用整合使用。关联功能在不同编程语言编写的应用间均可生效，且无任何差异。
 
 首先创建一个名为 `dice-client` 的新文件夹，然后安装所需的依赖项：
 
@@ -431,12 +429,10 @@ Parsed JSON: { key: 'value' }
 
 由于到目前为止，该示例仅依赖 OpenTelemetry API，因此所有对该 API 的调用均为[空操作指令](<https://en.wikipedia.org/wiki/NOP_(code)>)，客户端与服务端的运行行为也等同于未启用 OpenTelemetry 的状态。
 
-{{% alert title="Note" color="warning" %}}
-
-这在你的服务器和客户端代码是库的情况下尤为重要，因为它们应该只使用 OpenTelemetry API。
-要了解原因，请阅读[关于如何为你的库添加插桩的概念页面](/docs/concepts/instrumentation/libraries/)。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 这在你的服务器和客户端代码是库的情况下尤为重要，因为它们应该只使用 OpenTelemetry API。
+> 要了解原因，请阅读[关于如何为你的库添加插桩的概念页面](/docs/concepts/instrumentation/libraries/)。
 
 要启用 OpenTelemetry 并查看上下文传播的实际效果，请创建一个名为 `instrumentation.js` 的附加文件，内容如下：
 

@@ -1,7 +1,7 @@
 ---
 title: 使用 API 扩展插桩功能
 linkTitle: 使用 API 进行扩展
-default_lang_commit: c392c714849921cd56aca8ca99ab11e0e4cb16f4
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 description: 结合使用 OpenTelemetry API 与 Java 代理，通过自定义 Span 和指标来扩展自动生成的遥测数据。
 weight: 21
@@ -40,16 +40,14 @@ dependencies {
 ## OpenTelemetry {#opentelemetry}
 
 Java 代理是一个特殊情况，其中 `GlobalOpenTelemetry` 由代理设置。
-只需调用 `GlobalOpenTelemetry.get()` 即可访问 `OpenTelemetry` 实例。
+只需调用 `GlobalOpenTelemetry.getOrNoop()` 即可访问 `OpenTelemetry` 实例。
 
 ## Span {#span}
 
-{{% alert title="注意" %}}
-
-对于最常见的场景，请使用 `@WithSpan` 注解而非手动插桩。
-有关更多信息，请参阅[注解](../annotations)。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 对于最常见的场景，请使用 `@WithSpan` 注解而非手动插桩。
+> 有关更多信息，请参阅[注解][annotations]。
 
 ```java
 import io.opentelemetry.api.GlobalOpenTelemetry;
@@ -76,3 +74,4 @@ Meter meter = GlobalOpenTelemetry.getMeter("application");
 完整示例可在 [示例仓库][example repository] 中找到。
 
 [example repository]: https://github.com/open-telemetry/opentelemetry-java-examples/tree/main/javaagent
+[annotations]: ../annotations

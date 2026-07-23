@@ -1,12 +1,11 @@
 ---
-default_lang_commit: 8a5b880c16d49257a147c2c3ec4a6ef6fcee8e20 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
 将遥测数据发送到 [OpenTelemetry Collector](/docs/collector/)，以确保其被正确导出。
 在生产环境中使用 Collector 是最佳实践。若要可视化你的遥测数据，可将其导出到后端系统，例如
-[Jaeger](https://jaegertracing.io/)、[Zipkin](https://zipkin.io/)、
-[Prometheus](https://prometheus.io/)，或某个[特定厂商的](/ecosystem/vendors/)后端。
+[Jaeger][]、[Zipkin][]、[Prometheus][]，或某个[特定厂商的][vendors]后端。
 
 {{ if $name }}
 
@@ -32,6 +31,7 @@ drifted_from_default: true
 [Prometheus]: https://prometheus.io/docs/prometheus/2.55/feature_flags/#otlp-receiver
 [reg]: </ecosystem/registry/?component=exporter&language={{ $lang }}>
 [vendors]: /ecosystem/vendors/
+[Zipkin]: https://zipkin.io/
 
 {{ if $name }}
 
@@ -41,12 +41,10 @@ drifted_from_default: true
 
 {{ if $zeroConfigPageExists }}
 
-{{% alert title=注意 %}}
-
-如果你使用了[零代码自动插桩](</docs/zero-code/{{ $langIdAsPath }}>)，
-你可以参考[配置指南](</docs/zero-code/{{ $langIdAsPath }}/configuration/>)来了解如何设置导出器。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 如果你使用了[零代码自动插桩](</docs/zero-code/{{ $langIdAsPath }}>)，
+> 你可以参考[配置指南](</docs/zero-code/{{ $langIdAsPath }}/configuration/>)来了解如何设置导出器。
 
 {{ end }}
 
@@ -56,12 +54,10 @@ drifted_from_default: true
 
 ### Collector 设置 {#collector-setup}
 
-{{% alert title=注意 %}}
-
-如果你已经配置好 OTLP Collector 或后端，可以跳过此部分，
-直接[设置应用的 OTLP 导出器依赖](#otlp-dependencies)。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 如果你已经配置好 OTLP Collector 或后端，可以跳过此部分，
+> 直接[设置应用的 OTLP 导出器依赖](#otlp-dependencies)。
 
 为测试和验证你的 OTLP 导出器，你可以运行一个 Docker 容器形式的 Collector，将遥测数据直接输出到控制台。
 

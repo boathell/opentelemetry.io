@@ -1,7 +1,7 @@
 ---
 title: Node.js
 description: 5 分钟内为你的应用获取遥测数据！
-default_lang_commit: 6ffcc4d3f434c2af67e1983ec732fc700052a93d
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 aliases: [/docs/js/getting_started/nodejs]
 weight: 10
@@ -12,8 +12,10 @@ cSpell:ignore: autoinstrumentations rolldice
 
 你将学习如何为应用程序植入[链路][traces]和[指标][metrics]，并将其记录到控制台。
 
-{{% alert title="Note" %}} OpenTelemetry for Node.js 的日志记录库仍在开发中，因此下面没有提供示例。
-有关状态详情，请参阅[状态和发布](/docs/languages/js/#status-and-releases)。 {{% /alert %}}
+> [!NOTE]
+>
+> OpenTelemetry for Node.js 的日志记录库仍在开发中，因此下面没有提供示例。
+> 有关状态详情，请参阅[状态和发布](/docs/languages/js/#status-and-releases)。
 
 ## 前提条件 {#prerequisites}
 
@@ -152,8 +154,10 @@ npm install @opentelemetry/sdk-node \
 
 创建一个名为 `instrumentation.ts`（如果不使用 TypeScript，则为 `instrumentation.mjs`）的文件，其中包含插桩设置代码。
 
-{{% alert title="Note" %}} 以下示例使用 `--import instrumentation.ts`（TypeScript）要求 Node.js v.20 或更高版本。
-如果您使用的是 Node.js v.18，请使用 JavaScript 示例。 {{% /alert %}}
+> [!NOTE]
+>
+> 以下示例使用 `--import instrumentation.ts`（TypeScript）要求 Node.js v.20 或更高版本。
+> 如果你使用的是 Node.js v.18，请使用 JavaScript 示例。
 
 {{< tabpane text=true >}} {{% tab TypeScript %}}
 
@@ -224,6 +228,12 @@ Listening for requests on http://localhost:8080
 ```
 
 {{% /tab %}} {{< /tabpane >}}
+
+（注意：如果你的应用使用 JavaScript ECMAScript Modules（ESM）编写，或由 TypeScript 编译为
+ESM，则需要 loader hook 才能正确支持插桩。请使用
+`node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --require ./instrumentation.js app.js`。
+有关 OpenTelemetry 中 ESM 支持的详情，请参阅
+[ESM 支持文档](https://github.com/open-telemetry/opentelemetry-js/blob/main/doc/esm-support.md)。）
 
 在浏览器中打开 <http://localhost:8080/rolldice> 并重新加载页面几次。
 等待一段时间后，你应该会在控制台中看到 `ConsoleSpanExporter` 打印的 Span。

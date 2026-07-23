@@ -1,8 +1,9 @@
 ---
 title: 性能
 description: OpenTelemetry Java 代理的性能参考
-aliases: [/docs/languages/java/performance]
-default_lang_commit: c392c714849921cd56aca8ca99ab11e0e4cb16f4 # patched
+aliases:
+  - /docs/languages/java/performance
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 400
 cSpell:ignore: Dotel
@@ -72,11 +73,9 @@ OpenTelemetry Java 代理在为 JVM 应用程序提供插桩时对系统性能�
 某些插桩，例如 JDBC 或 Redis，会产生大量 Span，从而增加代理开销。
 有关如何关闭不必要插桩的更多信息，请参见[关闭特定插桩](#turn-off-specific-instrumentations)。
 
-{{% alert title="注意" %}}
-
-Java 代理的实验性特性可能会增加代理开销，因为实验性特性的重点是功能而非性能。就代理开销而言，稳定特性更为安全。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> Java 代理的实验性特性可能会增加代理开销，因为实验性特性的重点是功能而非性能。就代理开销而言，稳定特性更为安全。
 
 ## 代理开销问题的排查 {#troubleshooting-agent-overhead-issues}
 
@@ -141,12 +140,10 @@ JVM 是一种高度动态的虚拟机，它通过即时编译（JIT）执行大�
 包括错误场景在内的测试数据也很重要。
 模拟正常工作负载的错误率通常在 2% 到 10% 之间。
 
-{{% alert title="注意" %}}
-
-测试可能会增加针对可观察性后端和其他商业服务的成本。
-请相应地规划测试，或考虑使用替代解决方案，例如自托管或本地运行的后端。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 测试可能会增加针对可观察性后端和其他商业服务的成本。
+> 请相应地规划测试，或考虑使用替代解决方案，例如自托管或本地运行的后端。
 
 ### 采集可比较的度量数据 {#collect-comparable-measurements}
 

@@ -3,7 +3,7 @@ title: 各种编程语言的 API & SDK
 description: OpenTelemetry 代码插桩支持多种流行的编程语言
 weight: 250
 aliases: [/docs/instrumentation]
-default_lang_commit: f35b3300574b428f94dfeeca970d93c5a6ddbf35
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 redirects:
   - { from: 'net/*', to: 'dotnet/:splat' }
@@ -20,15 +20,9 @@ OpenTelemetry 代码[插桩][instrumentation]支持下表[“状态与发布版�
 
 OpenTelemetry 主要功能组件的当前状态如下：
 
-{{% alert title="重要" color="warning" %}}
-
-无论 API/SDK 的状态如何，如果你的插桩依赖于在[语义约定规范][semantic conventions specification]中被标记为[实验性][Experimental]的[语义约定][semantic conventions]，你的数据流可能会发生**破坏性变更**。
-
-[semantic conventions]: /docs/concepts/semantic-conventions/
-[Experimental]: /docs/specs/otel/document-status/
-[semantic conventions specification]: /docs/specs/semconv/
-
-{{% /alert %}}
+> [!WARNING]
+>
+> 无论 API/SDK 的状态如何，如果你的插桩依赖于在[语义约定规范][semconv-spec]中被标记为[实验性][Experimental]的[语义约定][semconv]，你的数据流都可能会发生**破坏性变更**。
 
 {{% telemetry-support-table " " %}}
 
@@ -39,12 +33,13 @@ OpenTelemetry 主要功能组件的当前状态如下：
 
 {{% apidocs %}}
 
-{{% alert title="注意" %}}
-
-上述列表是 [`/api`](/api) 的别名。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 上述列表是 [`/api`](/api) 的别名。
 
 [zero-code]: /docs/platforms/kubernetes/operator/automatic/
+[Experimental]: /docs/specs/otel/document-status/
 [instrumentation]: /docs/concepts/instrumentation/
 [otel-op]: /docs/platforms/kubernetes/operator/
+[semconv]: /docs/concepts/semantic-conventions/
+[semconv-spec]: /docs/specs/semconv/

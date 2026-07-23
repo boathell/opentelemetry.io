@@ -1,7 +1,7 @@
 ---
 title: 自适应性
 description: 如何配置一个具有自适应性的 OTel Collector 数据管道
-default_lang_commit: 6eddc725571667e112a41aa7422bcd4c69764503
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -46,10 +46,10 @@ Collector 导出器中内建的最基本的自适应性机制是发送队列。
         max_elapsed_time: 10m # 增大最大重试时长（默认是 300 秒）
   ```
 
-{{% alert title="提示：为远程导出器启用发送队列" %}}
-为通过网络发送数据的任何导出器启用发送队列。根据预期的数据量、Collector 可用内存和终端的可接受宕机时间，调整 `queue_size`
-和 `max_elapsed_time`。监控以下队列指标：`otelcol_exporter_queue_size` 和 `otelcol_exporter_queue_capacity`。
-{{% /alert %}}
+> [!TIP]
+>
+> 为通过网络发送数据的任何导出器启用发送队列。根据预期的数据量、Collector 可用内存和终端的可接受宕机时间，调整 `queue_size`
+> 和 `max_elapsed_time`。监控以下队列指标：`otelcol_exporter_queue_size` 和 `otelcol_exporter_queue_capacity`。
 
 ## 持久化存储（预写日志 - WAL） {#persistent-storage-write-ahead-log-wal}
 
@@ -83,10 +83,10 @@ Collector 导出器中内建的最基本的自适应性机制是发送队列。
         exporters: [otlp]
   ```
 
-{{% alert title="提示：为关键 Collector 启用 WAL" %}}
-对于关键的 Collector（如 Gateway 实例或负责采集关键数据的 Agent），在无法接受 Collector
-崩溃导致数据丢失的情况下，使用持久化存储。确保所选目录拥有足够的磁盘空间和正确权限。
-{{% /alert %}}
+> [!TIP]
+>
+> 对于关键的 Collector（如 Gateway 实例或负责采集关键数据的 Agent），在无法接受 Collector
+> 崩溃导致数据丢失的情况下，使用持久化存储。确保所选目录拥有足够的磁盘空间和正确权限。
 
 ## 消息队列 {#message-queues}
 
@@ -145,10 +145,10 @@ Collector 导出器中内建的最基本的自适应性机制是发送队列。
           exporters: [otlp]
     ```
 
-{{% alert title="提示：为关键路径使用消息队列" %}}
-对于要求高可靠性的数据路径，特别是跨网络边界（如数据中心间、可用区间、或发送到云供应商）使用消息队列。
-Kafka 等系统具有内建的强大自适应性，但也会增加运维复杂度，并需要具备管理消息系统的经验。
-{{% /alert %}}
+> [!TIP]
+>
+> 对于要求高可靠性的数据路径，特别是跨网络边界（如数据中心间、可用区间、或发送到云供应商）使用消息队列。
+> Kafka 等系统具有内建的强大自适应性，但也会增加运维复杂度，并需要具备管理消息系统的经验。
 
 ## 数据丢失的可能场景 {#circumstances-of-data-loss}
 
