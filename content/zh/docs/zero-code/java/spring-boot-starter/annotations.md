@@ -1,6 +1,6 @@
 ---
 title: 注解
-default_lang_commit: 1edcb4998a74ca24a76668310b762a765c6f5966
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 50
 ---
@@ -48,30 +48,36 @@ public class TracedClass {
 ```
 <!-- prettier-ignore-end -->
 
-{{% alert title="注意" %}}
-OpenTelemetry 注解基于代理模式使用 Spring AOP。
+> [!NOTE]
+>
+> OpenTelemetry 注解基于代理模式使用 Spring AOP。
+>
+> 这些注解仅适用于代理的方法。
+> 你可以在 [Spring 文档](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html)中了解更多信息。
+>
+> 在下面的示例中，当调用 GET 端点时，`WithSpan` 注解不会起作用：
+>
+> ```java
+> @RestController
+> public class MyControllerManagedBySpring {
+>
+>     @GetMapping("/ping")
+>     public void aMethod() {
+>         anotherMethod();
+>     }
+>
+>     @WithSpan
+>     public void anotherMethod() {
+>     }
+> }
+> ```
 
-这些注解仅适用于代理的方法。
-你可以在 [Spring 文档](https://docs.spring.io/spring-framework/reference/core/aop/proxying.html)中了解更多信息。
+{{< comment >}} 注意，这里必须使用 alert shortcode，因为其中包含 tab panes。
 
-在下面的示例中，当调用 GET 端点时，`WithSpan` 注解不会起作用：
+<!-- markdownlint-capture -->
+<!-- markdownlint-disable prefer-blockquote-vs-docsy-alerts -->
 
-```java
-@RestController
-public class MyControllerManagedBySpring {
-
-    @GetMapping("/ping")
-    public void aMethod() {
-        anotherMethod();
-    }
-
-    @WithSpan
-    public void anotherMethod() {
-    }
-}
-```
-
-{{% /alert %}}
+{{< /comment >}}
 
 {{% alert title="注意" %}}
 
@@ -100,7 +106,20 @@ dependencies {
 
 {{% /alert %}}
 
+<!-- markdownlint-restore -->
+
 你可以通过将 `otel.instrumentation.annotations.enabled` 属性设置为 `false` 来禁用 OpenTelemetry 注解。
+
+在[声明式配置](../declarative-configuration/)中，请改用集中式 instrumentation 列表：
+
+```yaml
+otel:
+  distribution:
+    spring_starter:
+      instrumentation:
+        disabled:
+          - annotations
+```
 
 你可以使用 `WithSpan` 注解的元素来自定义 Span：
 

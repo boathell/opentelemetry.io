@@ -1,7 +1,7 @@
 ---
 title: 架构
 weight: 28
-default_lang_commit: 10b2aa9fc1a8f434b6212dc453f01dd520b2f9e3
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: fanoutconsumer probabilisticsampler zpages
 ---
@@ -63,11 +63,11 @@ service:
   pipelines: # 可包含多个子段，每个表示一个管道
     traces: # 管道类型
       receivers: [otlp, zipkin]
-      processors: [memory_limiter, batch]
+      processors: [memory_limiter]
       exporters: [otlp, zipkin]
 ```
 
-上述示例定义了一个 trace 类型的管道，包含两个接收器、两个处理器和两个导出器。
+上述示例定义了一个 trace 类型的管道，包含两个接收器、一个处理器和两个导出器。
 
 ### 接收器 {#receivers}
 
@@ -87,7 +87,7 @@ service:
   pipelines:
     traces: # 一个 “traces” 类型的管道
       receivers: [otlp]
-      processors: [memory_limiter, batch]
+      processors: [memory_limiter]
       exporters: [otlp]
     traces/2: # 另一个 “traces” 类型的管道
       receivers: [otlp]
@@ -110,15 +110,13 @@ flowchart LR
   P2 ~~~ M2[...]
 ```
 
-{{% alert title="重要" color="warning" %}}
-
-当同一个接收器在多个管道中被引用时，Collector 在运行时只创建一个接收器实例，
-该实例将数据发送到一个 fan-out consumer。该 fan-out consumer 进一步将数据发送到每个管道的第一个处理器。
-数据从接收器传递到 fan-out consumer，再传递到处理器，使用的是同步函数调用。
-这意味着如果某个处理器阻塞了调用，与该接收器连接的其他管道也会被阻塞接收相同数据，
-接收器本身也会停止处理并转发新接收到的数据。
-
-{{% /alert %}}
+> [!WARNING]
+>
+> 当同一个接收器在多个管道中被引用时，Collector 在运行时只创建一个接收器实例，
+> 该实例将数据发送到一个 fan-out consumer。该 fan-out consumer 进一步将数据发送到每个管道的第一个处理器。
+> 数据从接收器传递到 fan-out consumer，再传递到处理器，使用的是同步函数调用。
+> 这意味着如果某个处理器阻塞了调用，与该接收器连接的其他管道也会被阻塞接收相同数据，
+> 接收器本身也会停止处理并转发新接收到的数据。
 
 ### 导出器 {#exporters}
 
@@ -178,24 +176,27 @@ flowchart LR
 
 在多个管道的 `processors` 键中可以引用相同名称的处理器。在这种情况下，
 每个管道都会获得该处理器的一个独立实例，配置相同，但状态独立。
-这些处理器不会在不同管道之间共享。例如，如果多个管道都使用了 `batch` 处理器，
-那么每个管道都有自己的 `batch` 实例，配置是相同的，但实例是独立的。请参见以下配置：
+这些处理器不会在不同管道之间共享。例如，如果多个管道都使用了 `transform` 处理器，
+那么每个管道都有自己的 `transform` 实例，配置是相同的，但实例是独立的。请参见以下配置：
 
 ```yaml
 processors:
-  batch:
-    send_batch_size: 10000
-    timeout: 10s
+  transform:
+    error_mode: ignore
+    trace_statements:
+      - set(resource.attributes["namespace"],
+        resource.attributes["k8s.namespace.name"])
+      - delete_key(resource.attributes, "k8s.namespace.name")
 
 service:
   pipelines:
     traces: # 一个 “traces” 类型的管道
       receivers: [zipkin]
-      processors: [batch]
+      processors: [transform]
       exporters: [otlp]
     traces/2: # 另一个 “traces” 类型的管道
       receivers: [otlp]
-      processors: [batch]
+      processors: [transform]
       exporters: [otlp]
 ```
 
@@ -206,7 +207,7 @@ service:
 title: 管道"链路"
 ---
 flowchart LR
-  R1("`zipkin 接收器`") --> P1["`#quot;批处理器#quot;`"]
+  R1("`zipkin 接收器`") --> P1["`#quot;transform#quot; 处理器`"]
   P1 --> E1[["`#quot;otlp#quot; Exporter`"]]
 ```
 
@@ -215,11 +216,11 @@ flowchart LR
 title: Pipeline "traces/2"
 ---
 flowchart LR
-  R1("`otlp 接收器`") --> P1["`#quot;批处理器#quot;`"]
+  R1("`otlp 接收器`") --> P1["`#quot;transform#quot; 处理器`"]
   P1 --> E1[["`#quot;otlp#quot; 导出器`"]]
 ```
 
-请注意，尽管这两个 `batch` 处理器使用相同的配置（`send_batch_size: 10000`），但它们是独立的实例。
+请注意，尽管这两个 `transform` 处理器配置相同，但它们是独立的实例。
 
 > 同一个处理器名称不能在同一个管道的 `processors` 键中被多次引用。
 

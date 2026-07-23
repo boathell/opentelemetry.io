@@ -2,13 +2,83 @@
 title: 导出器
 aliases: [exporting_data]
 weight: 50
-default_lang_commit: ff6f300f46ac9bfab574f2a73a0555fccb64fda9
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 # prettier-ignore
-cSpell:ignore: otlplog otlploggrpc otlploghttp otlpmetric otlpmetricgrpc otlpmetrichttp otlptrace otlptracegrpc otlptracehttp stdoutlog stdouttrace
+cSpell:ignore: autoexport otlplog otlploggrpc otlploghttp otlpmetric otlpmetricgrpc otlpmetrichttp otlptrace otlptracegrpc otlptracehttp sdkmetric sdktrace stdoutlog stdouttrace
 ---
 
 {{% docs/languages/exporters/intro %}}
+
+## 使用环境变量自动配置导出器 {#automatic-exporter-configuration-with-environment-variables}
+
+你可以使用
+[`go.opentelemetry.io/contrib/exporters/autoexport`](https://pkg.go.dev/go.opentelemetry.io/contrib/exporters/autoexport)
+包，通过[标准 OpenTelemetry 环境变量](/docs/specs/otel/configuration/sdk-environment-variables/)自动配置导出器。
+
+该包提供的工厂函数会读取**导出器选择器**环境变量，并在运行时选择和初始化相应的导出器：
+
+| 函数                                                                                                     | 环境变量                | 说明             |
+| -------------------------------------------------------------------------------------------------------- | ----------------------- | ---------------- |
+| [`NewSpanExporter`](https://pkg.go.dev/go.opentelemetry.io/contrib/exporters/autoexport#NewSpanExporter) | `OTEL_TRACES_EXPORTER`  | 创建链路导出器   |
+| [`NewMetricReader`](https://pkg.go.dev/go.opentelemetry.io/contrib/exporters/autoexport#NewMetricReader) | `OTEL_METRICS_EXPORTER` | 创建指标读取器   |
+| [`NewLogExporter`](https://pkg.go.dev/go.opentelemetry.io/contrib/exporters/autoexport#NewLogExporter)   | `OTEL_LOGS_EXPORTER`    | 创建日志导出器   |
+
+选择器变量支持的值包括 `otlp`（默认值）和 `none`。对于 `OTEL_METRICS_EXPORTER`，还支持 `prometheus`。
+选定导出器后，其配置（端点、标头、超时、协议等）会由底层 OTLP 导出器包从标准
+[OTLP 导出器环境变量](/docs/languages/sdk-configuration/otlp-exporter/)中读取。
+
+示例用法：
+
+```go
+import (
+	"context"
+
+	"go.opentelemetry.io/contrib/exporters/autoexport"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+)
+
+func main() {
+	ctx := context.Background()
+
+	// 使用环境变量创建 trace exporter
+	spanExporter, err := autoexport.NewSpanExporter(ctx)
+	if err != nil {
+		// 处理错误
+	}
+
+	// 使用 exporter 创建 trace provider
+	tracerProvider := sdktrace.NewTracerProvider(
+		sdktrace.WithBatcher(spanExporter),
+	)
+
+	// 使用环境变量创建 metric reader
+	metricReader, err := autoexport.NewMetricReader(ctx)
+	if err != nil {
+		// 处理错误
+	}
+
+	// 使用 reader 创建 meter provider
+	meterProvider := sdkmetric.NewMeterProvider(
+		sdkmetric.WithReader(metricReader),
+	)
+}
+```
+
+> [!NOTE]
+>
+> 标准 OTLP 导出器包（`otlptracegrpc`、`otlptracehttp` 等）已经会读取大多数 OTLP 环境变量，
+> 例如 `OTEL_EXPORTER_OTLP_ENDPOINT`、`OTEL_EXPORTER_OTLP_HEADERS`、`OTEL_EXPORTER_OTLP_TIMEOUT`
+> 和 `OTEL_EXPORTER_OTLP_COMPRESSION`。
+>
+> `autoexport` 包增加了对**导出器选择器变量**（`OTEL_TRACES_EXPORTER`、`OTEL_METRICS_EXPORTER`、`OTEL_LOGS_EXPORTER`）的支持，
+> 用于选择要使用的导出器实现。这种分离方式避免在未显式导入时打包导出器依赖（例如 gRPC），从而让二进制体积更小。
+>
+> 另请注意，Go SDK 目前不支持 `OTEL_SDK_DISABLED`。
+
+有关 Go SDK 和 contrib 包支持哪些环境变量的完整概览，请参阅
+[OpenTelemetry 规范兼容性矩阵](https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md)。
 
 ## 控制台{#console}
 
