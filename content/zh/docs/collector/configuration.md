@@ -2,10 +2,10 @@
 title: 配置
 weight: 20
 description: 了解如何配置 Collector 以满足你的需求
-default_lang_commit: 276d7eb3f936deef6487cdd2b1d89822951da6c8 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 # prettier-ignore
-cSpell:ignore: cfssl cfssljson configtls fluentforward gencert genkey hostmetrics initca oidc pprof prodevent prometheusremotewrite spanevents unredacted upsert zpages
+cSpell:ignore: cfssl cfssljson configtls fluentforward gencert genkey initca oidc pprof prodevent prometheusremotewrite spanevents unredacted upsert zpages
 ---
 
 <!-- markdownlint-disable link-fragments -->
@@ -82,7 +82,9 @@ otelcol validate --config=customconfig.yaml
 
 > [!WARNING]
 >
-> 虽然通常最好将端点绑定到 `localhost`（当所有客户端都是本地客户端时），但为方便起见，我们的示例配置使用"未指定"地址 `0.0.0.0`。Collector 当前默认为 `0.0.0.0`，但不久的将来默认值将更改为 `localhost`。有关这些端点配置值选择的详细信息，请参阅[防止拒绝服务攻击][Safeguards against denial of service attacks]。
+> 虽然通常最好将端点绑定到 `localhost`（当所有客户端都是本地客户端时），但为方便起见，我们的示例配置使用"未指定"地址
+> `0.0.0.0`。Collector 默认绑定到 `localhost`。有关这些端点配置值选择的详细信息，
+> 请参阅[防止拒绝服务攻击][Safeguards against denial of service attacks]。
 
 [Safeguards against denial of service attacks]: https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/security-best-practices.md#safeguards-against-denial-of-service-attacks
 
@@ -239,7 +241,7 @@ receivers:
     endpoint: 0.0.0.0:8006
 
   # 数据源：指标
-  hostmetrics:
+  host_metrics:
     scrapers:
       cpu:
       disk:
