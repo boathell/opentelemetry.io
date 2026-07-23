@@ -1,10 +1,10 @@
 ---
 title: Java 代理声明式配置
 linkTitle: 声明式配置
-default_lang_commit: 9958669fbbc5664acded963fedb51c7cbf63c6a3 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 11
-cSpell:ignore: genai
+cSpell:ignore: Customizer Dotel
 ---
 
 声明式配置使用 YAML 文件，而非环境变量或系统属性。
@@ -14,31 +14,74 @@ cSpell:ignore: genai
 - 你需要设置许多配置选项。
 - 你想使用环境变量或系统属性中不可用的配置选项。
 
-与环境变量一样，配置语法与语言无关，适用于所有支持声明式配置的 OpenTelemetry Java SDK，包括 OpenTelemetry Java 代理。
+与环境变量一样，配置语法与语言无关，适用于所有支持声明式配置的 OpenTelemetry Java SDK，
+包括 OpenTelemetry Java 代理。
 
-{{% alert title="警告" %}} 声明式配置是实验性功能。
-{{% /alert %}}
+> [!WARNING]
+>
+> 声明式配置 schema 是稳定的。其中仍处于实验阶段的部分会带有 `/development` 后缀。
+> Java agent 对声明式配置的支持仍处于实验阶段。
 
 ## 支持版本 {#supported-versions}
 
-声明式配置在 **OpenTelemetry Java 代理版本 2.20.0 及更高版本**中受支持。
+声明式配置在 **OpenTelemetry Java 代理版本 2.26.0 及更高版本**中受支持。
 
 ## 快速开始 {#getting-started}
 
 1. 将下面的配置文件保存为 `otel-config.yaml`。
-2. 将以下内容添加到你的 JVM 启动参数中：
+2. 将以下内容添加到你的 JVM 启动参数中：<br>
+   `-Dotel.config.file=/path/to/otel-config.yaml`
 
-   ```shell
-   -Dotel.experimental.config.file=/path/to/otel-config.yaml
-   ```
+```yaml
+file_format: '1.0'
+
+resource:
+  attributes_list: ${OTEL_RESOURCE_ATTRIBUTES}
+  detection/development:
+    detectors:
+      - service: # will add "service.instance.id" and "service.name" from OTEL_SERVICE_NAME
+
+propagator:
+  composite:
+    - tracecontext:
+    - baggage:
+
+tracer_provider:
+  processors:
+    - batch:
+        exporter:
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://localhost:4318/v1/traces}
+
+meter_provider:
+  readers:
+    - periodic:
+        exporter:
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-http://localhost:4318/v1/metrics}
+
+logger_provider:
+  processors:
+    - batch:
+        exporter:
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:-http://localhost:4318/v1/logs}
+```
 
 参考 [SDK 声明式配置][SDK Declarative configuration]文档，获取更通用的声明式配置入门指南。
 
-本页重点介绍 [OpenTelemetry Java 代理](https://github.com/open-telemetry/opentelemetry-java-instrumentation) 的声明式配置。
+本页重点介绍
+[OpenTelemetry Java 代理](https://github.com/open-telemetry/opentelemetry-java-instrumentation)的声明式配置。
+对于 Spring Boot starter，请参阅
+[Spring Boot starter 声明式配置](/docs/zero-code/java/spring-boot-starter/declarative-configuration/)。
+
+## 转换现有配置 {#convert-your-existing-configuration}
+
+{{< dc-converter source="agent" >}}
 
 ## 配置选项的映射 {#mapping-of-configuration-options}
 
-当你希望将现有的有的环境变量或系统属性配置映射为声明式配置时，请遵循以下规则：
+当你希望将现有的环境变量或系统属性配置映射为声明式配置时，请遵循以下规则：
 
 1. 如果配置选项以 `otel.javaagent.` 开头（例如 `otel.javaagent.logging`），那么它很可能是只能通过环境变量或系统属性设置的属性（有关详细信息，请参阅下面的[仅限环境变量和系统属性的选项](#environment-variables-and-system-properties-only-options)部分）。
    否则，移除 `otel.javaagent.` 前缀，并将其放置在下方的 `agent` 配置段中。
@@ -53,12 +96,6 @@ cSpell:ignore: genai
 ```yaml
 instrumentation/development:
   general:
-    peer:
-      service_mapping: # 原配置项为 "otel.instrumentation.common.peer-service-mapping"
-        - peer: 1.2.3.4
-          service: FooService
-        - peer: 2.3.4.5
-          service: BarService
     http:
       client:
         request_captured_headers: # 原配置项为 otel.instrumentation.http.client.capture-request-headers
@@ -74,7 +111,15 @@ instrumentation/development:
         response_captured_headers: # 原配置项为 otel.instrumentation.http.server.capture-response-headers
           - Content-Type
           - Content-Encoding
+
   java:
+    common:
+      service_mapping: # 原配置项为 "otel.instrumentation.common.peer-service-mapping"
+        - peer: 1.2.3.4
+          service_name: FooService
+        - peer: 2.3.4.5
+          service_name: BarService
+
     agent:
       # 原配置项为 otel.instrumentation.common.default-enabled
       # instrumentation_mode: none  # 原为 false
@@ -83,6 +128,24 @@ instrumentation/development:
       experimental:
         chunk:
           new_trace: true
+```
+
+代理特有的选项（以 `otel.javaagent.` 开头）放在 `distribution` 部分下：
+
+```yaml
+distribution:
+  javaagent:
+    instrumentation:
+      default_enabled: false # 原配置项为 otel.instrumentation.common.default-enabled
+      enabled:
+        - tomcat
+        - spring_webmvc
+      disabled:
+        - armeria_grpc
+    exclude_classes: # 原配置项为 otel.javaagent.exclude-classes
+      - com.example.excluded.Class1
+    exclude_class_loaders: # 原配置项为 otel.javaagent.exclude-class-loaders
+      - com.example.ExcludedClassLoader
 ```
 
 ## 仅适用于环境变量和系统属性的选项 {#environment-variables-and-system-properties-only-options}
@@ -121,47 +184,38 @@ tracer_provider:
 
 ## 未支持的功能 {#not-yet-supported-features}
 
-一些通过环境变量和系统属性支持的功能尚未被声明式配置支持：
+### 仍需要环境变量或系统属性的功能 {#features-that-still-need-environment-variables-or-system-properties}
+
+一些通过环境变量和系统属性支持的功能尚未被声明式配置支持。
 
 以下设置仍需通过环境变量或系统属性进行设置：
 
-- `otel.experimental.javascript-snippet`
-- `otel.instrumentation.aws-sdk.experimental-record-individual-http-error`
-- `otel.instrumentation.aws-sdk.experimental-span-attributes`
-- `otel.instrumentation.aws-sdk.experimental-use-propagator-for-messaging`
-- `otel.instrumentation.common.db-statement-sanitizer.enabled`
-- `otel.instrumentation.common.logging.span-id`
-- `otel.instrumentation.common.logging.trace-flags`
-- `otel.instrumentation.common.logging.trace-id`
-- `otel.instrumentation.experimental.span-suppression-strategy`
-- `otel.instrumentation.genai.capture-message-content`
-- `otel.instrumentation.jdbc.experimental.capture-query-parameters`
-- `otel.instrumentation.jdbc.experimental.transaction.enabled`
-- `otel.instrumentation.log4j-context-data.add-baggage`
-- `otel.instrumentation.messaging.experimental.capture-headers`
-- `otel.instrumentation.messaging.experimental.receive-telemetry.enabled`
 - `otel.javaagent.experimental.thread-propagation-debugger.enabled`
-- `otel.semconv-stability.opt-in`
+
+### 目前完全不支持的功能 {#features-not-yet-supported-at-all}
 
 Java 代理中尚未被声明式配置支持的功能：
 
-- `otel.instrumentation.common.mdc.resource-attributes`
 - `otel.javaagent.add-thread-details`
-- 当 `otel.javaagent.debug=true` 时，为 Span 添加控制台日志记录器
-  - 可以通过在配置文件中添加用于输出 Span 信息的控制台日志记录器。
-- 使用 `GlobalConfigProvider` 在自定义代码中访问声明式配置值
-
-Java SDK 中尚未被声明式配置支持的功能：
-
-- 在 `AutoConfiguredOpenTelemetrySdk` 中调用 `AutoConfigureListener`
 
 Contrib 中尚未被声明式配置支持的功能：
 
 - [AWS X-Ray](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/aws-xray)
 - [GCP 认证](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/gcp-auth-extension)
+- [Inferred Spans](https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/inferred-spans)
 
-最后，[Spring Boot 启动器](/docs/zero-code/java/spring-boot-starter)尚不支持声明式配置：
+## 扩展 API {#extension-api}
 
-- 但是，你已经可以使用 `application.yaml` 来配置 OpenTelemetry Spring Boot 启动器
+扩展使用新的声明式配置 API。
 
-[SDK Declarative configuration]: /docs/languages/sdk-configuration/declarative-configuration
+- 使用 `AutoConfigurationCustomizerProvider` 的扩展需要迁移到新的
+  `DeclarativeConfigurationCustomizerProvider` API。可以查看旧的
+  [AgentTracerProviderConfigurer](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentTracerProviderConfigurer.java)
+  如何映射到新的
+  [SpanLoggingCustomizerProvider](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/SpanLoggingCustomizerProvider.java)。
+- span exporter 等组件现在需要使用 `ComponentProvider` API。可以查看
+  [Baggage Processor](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/baggage-processor)
+  作为示例，它同时支持旧 API 和新 API。
+
+[SDK Declarative configuration]:
+  /docs/languages/sdk-configuration/declarative-configuration
