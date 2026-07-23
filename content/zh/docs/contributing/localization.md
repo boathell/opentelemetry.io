@@ -3,7 +3,7 @@ title: 网站本地化
 description: 创建和维护非英语本地化的网站页面。
 linkTitle: 本地化
 weight: 25
-default_lang_commit: adf1731535b21711a7fba3cf46bd6bf4e7b923ee # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: Dowair shortcodes
 ---
@@ -23,6 +23,9 @@ OTel 网站使用 Hugo 的 [multilingual framework][] 来支持页面的本地�
 <div class="border-start border-success bg-success-subtle">
 
 - **翻译**:
+  - [Alert 类型](../style-guide/#alerts)，例如 `TIP`、`WARNING` 等。这由
+    [`MARKDOWN` linter][] 规则强制执行。
+  - 代码，包括代码块和行内代码（例如这个 `inline code example`）
   - 页面内容, 包括:
     - Mermaid [diagram](#images) 文本字段
     - 代码片段内的注释（可选）
@@ -35,6 +38,7 @@ OTel 网站使用 Hugo 的 [multilingual framework][] 来支持页面的本地�
   - [Discussion][]、Issue 或者 PR 评论
 
 [Discussion]: https://github.com/open-telemetry/opentelemetry.io/discussions?discussions_q=is%3Aopen+label%3Ai18n
+[`MARKDOWN` linter]: ../pr-checks/#markdown-linter
 
 </div>
 
@@ -45,12 +49,11 @@ OTel 网站使用 Hugo 的 [multilingual framework][] 来支持页面的本地�
 - **翻译**:
   - 本仓库内资源的**文件或目录**名称
   - [标题 ID](#headings) 包含的[链接](#links) [^*]
-  - 像这样的行内代码片段：`inline code example`
   - 标记为 `notranslate`（通常是CSS类）的Markdown元素，尤其是针对[标题heading IDs](#headings)
   - 除了[应做事项](#do)中列出的那些[前端元数据][front matter] 字段之外的其他字段。特别要注意的是，不要翻译 aliases（别名）字段。
     如有疑问，请向维护人员咨询。
   - 源代码
-- 创建**图像的副本**，除非你要[对图像中的文本进行本地化处理](#images)。
+- 创建**图像和其他资产的副本**，除非你要[对其中的文本进行本地化处理](#images)。
 - 新增新的和修改:
   - **内容** 与原来想表达的意思不相同
   - 展示**风格**，包括：**排版**、**布局**以及**设计**风格（例如排版样式、字母大小写以及间距等方面）。
@@ -58,6 +61,23 @@ OTel 网站使用 Hugo 的 [multilingual framework][] 来支持页面的本地�
 [^*]: 关于一种可能的例外情况，请参阅[链接](#links)。
 
 </div>
+
+#### 使用 AI 工具 {#ai-tools}
+
+如果你使用生成式 AI 工具（例如 ChatGPT、Gemini 或类似工具）协助翻译，必须遵守
+OpenTelemetry [生成式 AI 贡献政策][genai-policy]和 Linux Foundation
+[生成式 AI 政策][lf-ai-policy]。尤其要注意：
+
+- **披露**你使用了 AI：在[拉取请求模板][]中勾选相应复选框。
+- **审阅并验证**所有 AI 生成的翻译是否准确。你需要对自己提交的内容负责。
+- **不要提交**你无法自行审阅和验证的 AI 生成翻译（例如你不熟练掌握的语言）。
+  这会造成显著的审查瓶颈，为保护维护者精力，你的 PR 可能会被关闭。
+
+[genai-policy]:
+  https://github.com/open-telemetry/community/blob/main/policies/genai.md
+[lf-ai-policy]: https://www.linuxfoundation.org/legal/generative-ai
+[拉取请求模板]:
+  https://github.com/open-telemetry/opentelemetry.io/blob/main/.github/PULL_REQUEST_TEMPLATE.md
 
 ### 标题 ID {#headings}
 
@@ -77,19 +97,19 @@ OTel 网站使用 Hugo 的 [multilingual framework][] 来支持页面的本地�
 <https://en.wikipedia.org>) 即那些拥有针对你所在地区的特定版本的外部页面的链接。
 通常情况下，这意味着要将 URL 中的 `en` 替换为你所在地区的语言代码。
 
-{{% alert title="Note" %}}
-
-OTel 网站的仓库中有一个自定义的 render-link 钩子，Hugo 会用它来转换指向文档页面的绝对链接路径。
-像 `/docs/some-page` 这种形式的链接，在渲染链接时，会在路径开头加上页面的语言代码，从而使其特定于某个地区（本地化）。
-例如，上述示例中的路径，如果是从中文页面进行渲染的话，就会变成 `/zh/docs/some-page` 。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> OTel 网站的仓库中有一个自定义的 render-link 钩子，Hugo 会用它来转换指向文档页面的绝对链接路径。
+> 像 `/docs/some-page` 这种形式的链接，在渲染链接时，会在路径开头加上页面的语言代码，
+> 从而使其特定于某个地区（本地化）。例如，上述示例中的路径，如果是从中文页面进行渲染的话，
+> 就会变成 `/zh/docs/some-page`。
 
 ### 链接定义标签 {#link-labels}
 
-请**不要**翻译 Markdown
-[链接定义](https://spec.commonmark.org/0.31.2/#link-reference-definitions)中的[标签](https://spec.commonmark.org/0.31.2/#link-label)。
-应将标签重写为翻译后的链接文本。例如，考虑以下 Markdown 内容：
+本地化作者可以选择是否翻译 Markdown [链接定义][]中的[标签][]。如果你选择保留英文标签，
+请遵循本节中的指导。
+
+例如，考虑以下 Markdown 内容：
 
 ```markdown
 [Hello], world! Welcome to the [OTel website][].
@@ -107,17 +127,21 @@ OTel 网站的仓库中有一个自定义的 render-link 钩子，Hugo 会用它
 [OTel website]: https://opentelemetry.io
 ```
 
-### 图片和图表 {#images}
+[标签]: https://spec.commonmark.org/0.31.2/#link-label
+[链接定义]: https://spec.commonmark.org/0.31.2/#link-reference-definitions
 
-除非你要对图像本身的文本进行本地化处理，否则**请勿**复制图像文件[^shared-images]。
+### 图片和其他资产 {#images}
 
-务必对 [Mermaid][] 图表中的文本进行翻译。
+- 除非你要对文件本身的文本进行本地化处理，否则**请勿**复制图片、视频或其他非内容资产文件。
+  - Hugo 在渲染那些在网站不同本地化版本间共享的图像文件方面很智能。也就是说，Hugo
+    将会输出一个**单一**图像文件，并在各个本地化版本中共享该文件。详情请参阅 [Page bundles][]。
+  - 这由 [`LOCALIZATION` guidelines][l10n-check] 检查强制执行。
 
-[^shared-images]:
-    Hugo 在渲染那些在网站不同本地化版本间共享的图像文件方面很智能。
-    也就是说，Hugo 将会输出一个 单一的 图像文件，并在各个本地化版本中共享该文件。
+- **务必**对 [Mermaid][] 图表中的文本进行翻译。
 
+[l10n-check]: ../pr-checks/#localization
 [Mermaid]: https://mermaid.js.org
+[Page bundles]: https://gohugo.io/content-management/multilingual/#page-bundles
 
 ### Include 文件 {#includes}
 
@@ -125,11 +149,9 @@ OTel 网站的仓库中有一个自定义的 render-link 钩子，Hugo 会用它
 
 ### 短代码 {#shortcodes}
 
-{{% alert title="Note" %}}
-
-截至 2025 年 2 月，我们正在将短代码迁移为[include 文件](#includes)，以此作为支持共享页面内容的一种方式。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 截至 2025 年 2 月，我们正在将短代码迁移为[include 文件](#includes)，以此作为支持共享页面内容的一种方式。
 
 一些基础短代码包含你可能需要进行本地化处理的英文文本
 -- 尤其是那些包含在 [layouts/_shortcodes/docs][] 中的短代码，这种情况更为明显。
@@ -152,7 +174,7 @@ OTel 网站的仓库中有一个自定义的 render-link 钩子，Hugo 会用它
 ---
 title: Your localized page title
 # ...
-default_lang_commit: <most-recent-commit-hash-of-default-language-page>
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 ---
 ```
 
@@ -220,12 +242,10 @@ npm run check:i18n -- -n
 
 当你更新本地化页面以匹配对应英文页面所做的更改时，要确保同时更新 `default_lang_commit` 提交哈希值。
 
-{{% alert title="Tip" %}}
-
-如果你的本地化页面现在对应于 `main` 分支上 `HEAD` 位置的英文版本，那么请删除前端元数据中的提交哈希值，
-然后运行上一节中给出的 **add** 命令，以自动刷新 `default_lang_commit` 字段的值。
-
-{{% /alert %}}
+> [!TIP]
+>
+> 如果你的本地化页面现在对应于 `main` 分支上 `HEAD` 位置的英文版本，那么请删除前端元数据中的提交哈希值，
+> 然后运行上一节中给出的 **add** 命令，以自动刷新 `default_lang_commit` 字段的值。
 
 如果你已批量更新了所有存在差异的本地化页面，你可以使用 `-c` 标志，后面跟上一个commit hash
 或者'HEAD'（表示使用`main@HEAD`）来更新这些文件的提交哈希值。
