@@ -2,7 +2,7 @@
 title: 从 OpenTracing 迁移
 linkTitle: OpenTracing
 aliases: [/docs/migration/opentracing/]
-default_lang_commit: 0b7c6aeafe53e44fdeb64ed2c7bdb42e88f35802
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 ---
 
 OpenTelemetry 项目自从诞生以来，[OpenTracing][] 的向后兼容性就是优先事项之一。
@@ -37,7 +37,7 @@ OpenTracing API。这样就可以使用 OpenTelemetry SDK 记录 OpenTracing 的
 
 1. 安装 OpenTelemetry SDK，并移除当前的 OpenTracing 实现，例如 Jaeger 客户端。
 2. 安装 OpenTelemetry 的插桩库，并移除对应的 OpenTracing 版本。
-3. 更新插桩盘、告警等以消费新的 OpenTelemetry 数据。
+3. 更新仪表盘、告警等以消费新的 OpenTelemetry 数据。
 4. 编写新应用代码时，全部使用 OpenTelemetry API 进行插桩。
 5. 逐步用 OpenTelemetry API 重新对应用进行插桩。并不强制移除已有的
    OpenTracing API 调用，它们仍然可以正常工作。
@@ -60,7 +60,7 @@ OpenTracing API。这样就可以使用 OpenTelemetry SDK 记录 OpenTracing 的
 4. 或者，将 OpenTelemetry SDK 配置为发出 OTLP 数据，并将其发送至 Collector，在 Collector 中管理以多种格式导出数据。
 
 安装好 OpenTelemetry SDK 后，请确认你可以部署应用并继续接收基于 OpenTracing
-的遥测数据。换句话说，确认你的插桩盘、告警和其他基于追踪的分析工具仍能正常工作。
+的遥测数据。换句话说，确认你的仪表盘、告警和其他基于追踪的分析工具仍能正常工作。
 
 ### 第 2 步：逐步替换插桩 {#step-2-progressively-replace-instrumentation}
 
@@ -74,17 +74,17 @@ OpenTelemetry 库。这将获得更好的支持，因为许多 OpenTracing 库�
 
 需要注意的是，切换至 OpenTelemetry 插桩库后，产出的数据将发生变化。OpenTelemetry
 对软件插桩有更好的模型（即所谓的“语义约定”）。在许多情况下，OpenTelemetry 生成更好、更全面的追踪数据。
-然而，“更好”也意味着“不同”。这就意味着基于旧 OpenTracing 插桩库构建的插桩盘、告警等，可能在替换后不再起作用。
+然而，“更好”也意味着“不同”。这就意味着基于旧 OpenTracing 插桩库构建的仪表盘、告警等，可能在替换后不再起作用。
 
 对于现有的插桩，建议按照以下步骤操作：
 
 1. 将某一部分 OpenTracing 插桩替换为其 OpenTelemetry 等价物。
 2. 观察这对应用产出的遥测数据带来了哪些变化。
-3. 创建新的插桩盘、告警等以消费这些新数据。务必在将新的 OpenTelemetry
-   库部署到生产环境之前设置好这些插桩盘。
+3. 创建新的仪表盘、告警等以消费这些新数据。务必在将新的 OpenTelemetry
+   库部署到生产环境之前设置好这些仪表盘。
 4. 可选：在 Collector 中添加处理规则，将新的遥测数据转换为旧格式。
    Collector 可配置为同时发出两种格式的遥测数据，形成数据重叠。
-   这可以让新的插桩盘填充数据，同时你仍可使用旧的插桩盘。
+   这可以让新的仪表盘填充数据，同时你仍可使用旧的仪表盘。
 
 ## 兼容性限制 {#limits-on-compatibility}
 
@@ -96,7 +96,7 @@ OpenTelemetry 库。这将获得更好的支持，因为许多 OpenTracing 库�
 “tags” 可能与 OpenTelemetry 设置的 “attributes” 不同。换句话说，替换现有插桩时，
 OpenTelemetry 产生的数据可能与 OpenTracing 不一致。
 
-再次强调：更改插桩时，请同步更新所有依赖旧数据的插桩盘、告警等内容。
+再次强调：更改插桩时，请同步更新所有依赖旧数据的仪表盘、告警等内容。
 
 ### Baggage
 

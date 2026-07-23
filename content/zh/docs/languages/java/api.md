@@ -2,14 +2,14 @@
 title: 通过 API 记录遥测数据
 weight: 11
 aliases: [/docs/languages/java/api-components]
-logBridgeWarning: >
+logBridgeWarning: >-
   虽然 `LoggerProvider` 、 `Logger` API 在结构上与对应的链路和指标 API 相似，
   但它们的使用场景不同。目前，`LoggerProvider` 、 `Logger` 及相关类代表的是[日志桥接 API](/docs/specs/otel/logs/api/)，
   其存在的目的是编写日志附加器（log appenders），以便将通过其他日志 API、框架记录的日志桥接到 OpenTelemetry 中。
   它们并非供终端用户用作 Log4j、SLF4J、Logback 等日志框架的替代品。
-default_lang_commit: 7c6d317a1ed969bd03f0aa8297f068ca29c2b459 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
-cSpell:ignore: Dotel kotlint updowncounter
+cSpell:ignore: kotlint updowncounter
 ---
 
 <!-- markdownlint-disable blanks-around-fences -->
@@ -30,14 +30,14 @@ API 是一组类和接口，用于跨关键可观测性信号记录遥测数据�
 该 API 在设计上支持多种实现方式。OpenTelemetry 官方提供了以下两种实现：
 
 - [SDK](../sdk/) 参考实现：这是大多数用户的理想选择。
-- [Noop](#noop-implementation) 实现：一种极简的零依赖实现，当用户未安装实例时，插桩工具（instrumentations）会默认使用该实现。
+- [No-op](#no-op-implementation) 实现：一种极简的零依赖实现，当用户未安装实例时，插桩工具（instrumentations）会默认使用该实现。
 
 该 API 被设计为可供库、框架及应用所有者直接依赖使用。它具备 [强大的向后兼容性保证](https://github.com/open-telemetry/opentelemetry-java/blob/main/VERSIONING.md#compatibility-requirements)，零传递依赖，且 [支持 Java 8 及更高版本](https://github.com/open-telemetry/opentelemetry-java/blob/main/VERSIONING.md#language-version-compatibility)。库和框架应仅依赖于该 API 并仅调用 API 中的方法，同时指导应用程序、终端用户添加对 SDK 的依赖并安装一个已配置的实例。
 
-{{% alert title=Javadoc %}}
-关于所有 OpenTelemetry Java 组件的 Javadoc 参考文档，
-请参见 [javadoc.io/doc/io.opentelemetry](https://javadoc.io/doc/io.opentelemetry)。
-{{% /alert %}}
+> [!NOTE] Javadoc
+>
+> 关于所有 OpenTelemetry Java 组件的 Javadoc 参考文档，
+> 请参见 [javadoc.io/doc/io.opentelemetry](https://javadoc.io/doc/io.opentelemetry)。
 
 ## API 组件 {#api-components}
 
@@ -331,7 +331,7 @@ public class ExtractContextUsage {
 ## OpenTelemetry API {#opentelemetry-api}
 
 `io.opentelemetry:opentelemetry-api:{{% param vers.otel %}}` 构件包含 OpenTelemetry API，包括链路、
-指标、日志、空操作（noop）实现、 Baggage 数据、关键的 `TextMapPropagator` 实现，
+指标、日志、空操作（no-op）实现、 Baggage 数据、关键的 `TextMapPropagator` 实现，
 
 以及对[上下文 API 的依赖](#context-api)。
 
@@ -345,7 +345,9 @@ public class ExtractContextUsage {
 - [MeterProvider](#meterprovider) 提供带作用域的 [Meter](#meter)，用于记录指标数据。
 - [LoggerProvider](#loggerprovider) 提供带作用域的 [Logger](#logger)，用于记录日志数据。
 
-{{% alert %}} {{% param logBridgeWarning %}} {{% /alert %}}
+> [!WARNING]
+>
+> {{% param logBridgeWarning %}}
 
 作用域（Scope）由三元组（name, version, schemaUrl）进行标识。
 需注意确保作用域标识的唯一性，避免不同逻辑单元的遥测数据产生混淆。
@@ -414,9 +416,8 @@ public class ProvidersAndScopes {
 ### Attributes {#attributes}
 
 [Attributes](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-api/latest/io/opentelemetry/api/common/Attributes.html)
-是一组键值对，代表[标准属性定义](/docs/specs/otel/common/#attribute)。
-
-`Attributes` 是 OpenTelemetry API 中一个反复出现的概念：
+是一组键值对，代表[属性定义](/docs/specs/otel/common/#attribute)。`Attributes` 是
+OpenTelemetry API 中一个反复出现的概念：
 
 - [Span](#span)， Span 事件，以及 Span 链接包含属性。
 - 记录到[指标插桩](#meter)的测量数据包含属性。
@@ -511,14 +512,14 @@ public class AttributesUsage {
 ```
 <!-- prettier-ignore-end -->
 
-### OpenTelemetry {##opentelemetry}
+### OpenTelemetry {#opentelemetry}
 
-{{% alert title="Spring Boot 启动器" %}}
-Spring Boot 启动器是一种特殊情况，其中 `OpenTelemetry` 可作为 Spring bean 使用。
-只需将 `OpenTelemetry` 注入到你的 Spring 组件中即可。
-
-了解更多关于 [使用自定义手动插桩扩展 Spring Boot 启动器](/docs/zero-code/java/spring-boot-starter/api/) 的信息
-{{% /alert %}}
+> [!NOTE] Spring Boot Starter
+>
+> Spring Boot starter 是一种特殊情况，其中 `OpenTelemetry` 可作为 Spring bean 使用。
+> 只需将 `OpenTelemetry` 注入到你的 Spring 组件中即可。
+>
+> 了解更多关于[使用自定义手动插桩扩展 Spring Boot starter](/docs/zero-code/java/spring-boot-starter/api/)的信息。
 
 [OpenTelemetry](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-api/latest/io/opentelemetry/api/OpenTelemetry.html)
 是顶级 API 组件的持有者，便于将其传递给插桩（instrumentation）。
@@ -560,53 +561,129 @@ public class OpenTelemetryUsage {
 
 ### GlobalOpenTelemetry {#globalopentelemetry}
 
-{{% alert title="Java agent" %}} Java agent 是一种特殊情况，其中 `GlobalOpenTelemetry` 由 agent 进行设置。
-只需调用 `GlobalOpenTelemetry.get()` 即可访问 `OpenTelemetry` 实例。
-
-了解更多关于[使用自定义手动插桩扩展 Java agent](/docs/zero-code/Java/agent/api/)的信息。
-{{% /alert %}}
+> [!NOTE] Java agent
+>
+> Java agent 是一种特殊情况，其中 `GlobalOpenTelemetry` 由 agent 设置。
+> 只需调用 `GlobalOpenTelemetry.getOrNoop()` 即可访问 `OpenTelemetry` 实例。
+>
+> 了解更多关于[使用自定义手动插桩扩展 Java agent](/docs/zero-code/java/agent/api/)的信息。
 
 [GlobalOpenTelemetry](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-api/latest/io/opentelemetry/api/GlobalOpenTelemetry.html)
 持有一个全局单例的 [OpenTelemetry](#opentelemetry) 实例。
 
-插桩（instrumentation）应该避免使用`GlobalOpenTelemetry`.
-相反，应将 `OpenTelemetry` 作为初始化参数接收，如果未设置，则默认使用 [Noop 实现](#noop-implementation)。
-此规则有一个例外情况：由 [Java agent](/docs/zero-code/java/agent/) 安装的 `OpenTelemetry` 实例可通过 `GlobalOpenTelemetry` 获取。
-建议需要额外手动插桩（instrumentation）的用户通过 `GlobalOpenTelemetry.get()` 来访问它。
+`GlobalOpenTelemetry` 的设计方式很特别，用于避免初始化顺序问题，因此应谨慎使用。
+具体来说，无论是否已经调用过 `GlobalOpenTelemetry.set(..)`，`GlobalOpenTelemetry.get()`
+始终都会返回相同结果。在内部，如果在 `set()` 之前调用 `get()`，实现会用
+[no-op 实现](#no-op-implementation)调用 `set(..)` 并返回它。由于 `set(..)`
+在被多次调用时会抛出异常，因此在 `get()` 之后调用 `set(..)` 会抛出异常，而不是静默失败。
 
-`GlobalOpenTelemetry.get()` 能确保始终返回相同的结果。
-如果在调用 `GlobalOpenTelemetry.set(..)` 之前调用 `GlobalOpenTelemetry.get()`，则 `GlobalOpenTelemetry` 会被设置为 noop 实现，
-且后续对 `GlobalOpenTelemetry.set(..)` 的调用会抛出异常。
-因此，务必在应用程序生命周期中尽早调用 `GlobalOpenTelemetry.set(..)`，并且要在任何插桩（instrumentation）调用 `GlobalOpenTelemetry.get()` 之前执行。
-这种保证会暴露初始化顺序问题：过晚调用 `GlobalOpenTelemetry.set()`（即，在插桩（instrumentation）已经调用 `GlobalOpenTelemetry.get()` 之后）会触发异常，而非静默失败。
+Java agent 是一种特殊情况：对于[原生插桩](../instrumentation/#native-instrumentation)和
+[手动插桩](../instrumentation/#manual-instrumentation)，`GlobalOpenTelemetry`
+是向 agent 安装的 `OpenTelemetry` 实例记录遥测数据的唯一机制。使用这个实例既重要又有用，
+因此我们建议按如下方式访问 `GlobalOpenTelemetry`：
 
-如果存在[自动配置](../configuration/#zero-code-sdk-autoconfigure)，则可以通过设置 `-Dotel.java.global-autoconfigure.enabled=true`
-（或通过环境变量 `export OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true`）来自动初始化 `GlobalOpenTelemetry`。
-启用后，首次调用 `GlobalOpenTelemetry.get()` 会触发自动配置，并使用生成的 `OpenTelemetry` 实例调用 `GlobalOpenTelemetry.set(..)`。
-
-以下代码片段展示了 `GlobalOpenTelemetry` API 的上下文传播用法：
+**对于原生插桩，默认使用 `GlobalOpenTelemetry.getOrNoop()`：**
 
 <!-- prettier-ignore-start -->
-<?code-excerpt "src/main/java/otel/GlobalOpenTelemetryUsage.java"?>
+<?code-excerpt "src/main/java/otel/GlobalOpenTelemetryNativeInstrumentationUsage.java"?>
 ```java
 package otel;
 
 import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.OpenTelemetry;
 
-public class GlobalOpenTelemetryUsage {
+public class GlobalOpenTelemetryNativeInstrumentationUsage {
 
-  public static void openTelemetryUsage(OpenTelemetry openTelemetry) {
-    // 应在应用程序生命周期中尽早设置 GlobalOpenTelemetry 实例。
-    // set 方法只能被调用一次，多次调用会抛出异常。
-    GlobalOpenTelemetry.set(openTelemetry);
+  public static void globalOpenTelemetryUsage(OpenTelemetry openTelemetry) {
+    // 如果存在 java agent，则使用来自 java agent 的 OpenTelemetry 初始化；
+    // 否则使用 no-op 实现。
+    MyClient client1 = new MyClientBuilder().build();
 
-    // 获取 GlobalOpenTelemetry 实例。
-    openTelemetry = GlobalOpenTelemetry.get();
+    // 使用显式 OpenTelemetry 实例初始化，覆盖 java agent 实例。
+    MyClient client2 = new MyClientBuilder().setOpenTelemetry(openTelemetry).build();
+  }
+
+  /**
+   * 一个带有原生 OpenTelemetry 插桩的示例库，通过 {@link MyClientBuilder} 初始化。
+   */
+  public static class MyClient {
+    private final OpenTelemetry openTelemetry;
+
+    private MyClient(OpenTelemetry openTelemetry) {
+      this.openTelemetry = openTelemetry;
+    }
+
+    // ... 省略库方法
+  }
+
+  /** {@link MyClient} 的 builder。 */
+  public static class MyClientBuilder {
+    // 如果已设置 GlobalOpenTelemetry，例如由 java agent 或应用设置，则 OpenTelemetry
+    // 默认使用该实例；否则默认使用 no-op 实现。
+    private OpenTelemetry openTelemetry = GlobalOpenTelemetry.getOrNoop();
+
+    /** 显式设置要使用的 OpenTelemetry 实例。 */
+    public MyClientBuilder setOpenTelemetry(OpenTelemetry openTelemetry) {
+      this.openTelemetry = openTelemetry;
+      return this;
+    }
+
+    /** 构建 client。 */
+    public MyClient build() {
+      return new MyClient(openTelemetry);
+    }
   }
 }
 ```
 <!-- prettier-ignore-end -->
+
+请注意，`GlobalOpenTelemetry.getOrNoop()` 的设计没有 `get()` 调用 `set(..)`
+的副作用，因此保留了应用代码稍后调用 `set(..)` 而不触发异常的能力。
+
+因此：
+
+- 如果存在 Java agent，插桩默认使用 agent 安装的 `OpenTelemetry` 实例进行初始化。
+- 如果不存在 Java agent，插桩默认使用 no-op 实现进行初始化。
+- 用户可以通过调用 `setOpenTelemetry(..)` 并传入单独实例来显式覆盖默认值。
+
+**对于手动插桩，默认使用：**
+
+<!-- prettier-ignore-start -->
+<!-- temporarily change except path to resolve relative to configuration directory, and revert after -->
+<?code-excerpt path-base="examples/java/configuration"?>
+<?code-excerpt "src/main/java/otel/GlobalOpenTelemetryManualInstrumentationUsage.java"?>
+```java
+package otel;
+
+import io.opentelemetry.api.GlobalOpenTelemetry;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.sdk.autoconfigure.AutoConfiguredOpenTelemetrySdk;
+
+public class GlobalOpenTelemetryManualInstrumentationUsage {
+
+  public static void globalOpenTelemetryUsage() {
+    // 如果 GlobalOpenTelemetry 已设置（例如由 java agent 设置），则使用它。
+    // 否则初始化一个 OpenTelemetry SDK 实例并使用它。
+    OpenTelemetry openTelemetry =
+        GlobalOpenTelemetry.isSet() ? GlobalOpenTelemetry.get() : initializeOpenTelemetry();
+
+    // 安装到手动插桩中。这可能涉及将其设置为应用依赖注入框架中的单例。
+  }
+
+  /** 使用自动配置初始化 OpenTelemetry SDK。 */
+  public static OpenTelemetry initializeOpenTelemetry() {
+    return AutoConfiguredOpenTelemetrySdk.initialize().getOpenTelemetrySdk();
+  }
+}
+```
+<?code-excerpt path-base="examples/java/api"?>
+<!-- prettier-ignore-end -->
+
+因此：
+
+- 如果存在 Java agent，应用会使用 agent 安装的 `OpenTelemetry` 实例来初始化手动插桩。
+- 如果不存在 Java agent，应用会初始化一个 [OpenTelemetrySdk](../sdk/#opentelemetrysdk)
+  实例，并用它初始化手动插桩。
 
 ### TracerProvider {#tracerprovider}
 

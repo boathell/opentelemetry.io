@@ -1,6 +1,6 @@
 ---
 title: 基准测试
-default_lang_commit: 06837fe15457a584f6a9e09579be0f0400593d57 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 101
 cSpell:ignore: Elems rrggbbaa
