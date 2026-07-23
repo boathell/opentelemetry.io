@@ -1,16 +1,21 @@
 ---
 title: 支持的库
 linkTitle: 支持的库
-default_lang_commit: 1fe3f355b66260860b47b6cd79c768fd27402334 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 11
 # prettier-ignore
-cSpell:ignore: activej akka armeria avaje clickhouse couchbase dbcp dropwizard dubbo finatra hikari hikaricp httpasyncclient httpclient hystrix javalin jedis jodd ktor logmanager mojarra mybatis myfaces okhttp openai oshi payara pekko rabbitmq ratpack rediscala redisson resteasy restlet rocketmq shenyu spymemcached twilio vaadin vertx vibur webflux webmvc
+cSpell:ignore: activej akka armeria avaje clickhouse couchbase dbcp dropwizard dubbo finatra helidon hikari hikaricp httpasyncclient httpclient hystrix javalin jedis jodd ktor logmanager mojarra mybatis myfaces nats okhttp openai oshi payara pekko rabbitmq ratpack rediscala redisson resteasy restlet rocketmq shenyu SOFARPC spymemcached twilio vaadin vertx vibur webflux webmvc
 ---
 
 Java 代理开箱即用地对许多库、框架和应用服务器进行自动插桩。
 如果您没有看到您正在寻找的框架或技术，
 请考虑[提交一个问题](https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues)。
+
+> [!TIP]
+>
+> 如需了解各个插桩库及其功能和发出的遥测数据的更详细信息，请查看
+> [Ecosystem Explorer](https://explorer.opentelemetry.io/java-agent/instrumentation)。
 
 ## 库与框架 {#supported-libraries}
 
