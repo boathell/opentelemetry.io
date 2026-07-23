@@ -1,10 +1,10 @@
 ---
 title: 开始
 weight: 10
-default_lang_commit: 3512b0ae11f72d3a954d86da59ad7f98d064bdad # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 # prettier-ignore
-cSpell:ignore: chan fatalln funcs intn itoa khtml otelhttp rolldice stdouttrace strconv
+cSpell:ignore: autoexport chan fatalln funcs intn itoa otelhttp rolldice stdouttrace strconv
 ---
 
 <!-- markdownlint-disable blanks-around-fences -->
@@ -14,11 +14,9 @@ cSpell:ignore: chan fatalln funcs intn itoa khtml otelhttp rolldice stdouttrace 
 
 你将学习如何手动为一个简单的应用程序进行插桩, 并且使其能将 [traces][]，[metrics][] 和 [logs][] 输出到终端。
 
-{{% alert title="注意" %}}
-
-日志信号仍处于实验阶段，在未来版本可能会引入不兼容的更改。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 日志信号仍处于实验阶段，在未来版本可能会引入不兼容的更改。
 
 ## 前置条件{#prerequisites}
 
@@ -51,14 +49,64 @@ go mod init dice
 package main
 
 import (
+    "context"
     "log"
+    "net"
     "net/http"
+    "os"
+    "os/signal"
+    "time"
 )
 
 func main() {
-    http.HandleFunc("/rolldice", rolldice)
+    if err := run(); err != nil {
+        log.Fatalln(err)
+    }
+}
 
-    log.Fatal(http.ListenAndServe(":8080", nil))
+func run() (err error) {
+    // 优雅地处理中断信号（Ctrl+C）。
+    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+    defer stop()
+
+    // 启动 HTTP 服务器。
+    srv := &http.Server{
+        Addr:         ":8080",
+        BaseContext:  func(net.Listener) context.Context { return ctx },
+        ReadTimeout:  time.Second,
+        WriteTimeout: 10 * time.Second,
+        Handler:      newHTTPHandler(),
+    }
+    srvErr := make(chan error, 1)
+    go func() {
+        log.Println("Running HTTP server...")
+        srvErr <- srv.ListenAndServe()
+    }()
+
+    // 等待中断信号。
+    select {
+    case err = <-srvErr:
+        // 启动 HTTP 服务器时出错。
+        return err
+    case <-ctx.Done():
+        // 等待第一个 CTRL+C 信号。
+        // 尽快停止接受信号通知。
+        stop()
+    }
+
+    // 当调用 Shutdown 时，ListenAndServe 会立即返回 ErrServerClosed。
+    err = srv.Shutdown(context.Background())
+    return err
+}
+
+func newHTTPHandler() http.Handler {
+    mux := http.NewServeMux()
+
+    // 注册 Handler。
+    mux.HandleFunc("/rolldice/", rolldice)
+    mux.HandleFunc("/rolldice/{player}", rolldice)
+
+    return mux
 }
 ```
 
@@ -78,9 +126,17 @@ import (
 func rolldice(w http.ResponseWriter, r *http.Request) {
     roll := 1 + rand.Intn(6)
 
+    var msg string
+    if player := r.PathValue("player"); player != "" {
+        msg = player + " is rolling the dice"
+    } else {
+        msg = "Anonymous player is rolling the dice"
+    }
+    log.Printf("%s, result: %d", msg, roll)
+
     resp := strconv.Itoa(roll) + "\n"
     if _, err := io.WriteString(w, resp); err != nil {
-        log.Printf("Write failed: %v\n", err)
+        log.Printf("Write failed: %v", err)
     }
 }
 ```
@@ -96,30 +152,6 @@ go run .
 ## 添加 OpenTelemetry 插桩{#add-opentelemetry-instrumentation}
 
 现在我们将展示如何向示例应用程序添加 OpenTelemetry 插桩。如果你正在使用自己的应用程序，也可以按照步骤操作，只需要注意你的代码可能会略有不同。
-
-### 添加依赖项{#add-dependencies}
-
-安装以下软件包：
-
-```shell
-go get "go.opentelemetry.io/otel" \
-  "go.opentelemetry.io/otel/exporters/stdout/stdoutmetric" \
-  "go.opentelemetry.io/otel/exporters/stdout/stdouttrace" \
-  "go.opentelemetry.io/otel/exporters/stdout/stdoutlog" \
-  "go.opentelemetry.io/otel/sdk/log" \
-  "go.opentelemetry.io/otel/log/global" \
-  "go.opentelemetry.io/otel/propagation" \
-  "go.opentelemetry.io/otel/sdk/metric" \
-  "go.opentelemetry.io/otel/sdk/resource" \
-  "go.opentelemetry.io/otel/sdk/trace" \
-  "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"\
-  "go.opentelemetry.io/contrib/bridges/otelslog"
-```
-
-这将安装 OpenTelemetry SDK 组件以及 `net/http` 的插桩库。
-
-如果你要为其他网络请求库进行插桩，需要安装对应的插桩库，更多信息请查看
-[libraries](/docs/languages/go/libraries/)。
 
 ### 初始化 OpenTelemetry SDK{#initialize-the-opentelemetry-sdk}
 
@@ -197,7 +229,7 @@ func setupOTelSDK(ctx context.Context) (func(context.Context) error, error) {
     loggerProvider, err := newLoggerProvider()
     if err != nil {
         handleErr(err)
-        return
+        return shutdown, err
     }
     shutdownFuncs = append(shutdownFuncs, loggerProvider.Shutdown)
     global.SetLoggerProvider(loggerProvider)
@@ -213,8 +245,7 @@ func newPropagator() propagation.TextMapPropagator {
 }
 
 func newTracerProvider() (*trace.TracerProvider, error) {
-    traceExporter, err := stdouttrace.New(
-        stdouttrace.WithPrettyPrint())
+    traceExporter, err := stdouttrace.New(stdouttrace.WithPrettyPrint())
     if err != nil {
         return nil, err
     }
@@ -228,7 +259,7 @@ func newTracerProvider() (*trace.TracerProvider, error) {
 }
 
 func newMeterProvider() (*metric.MeterProvider, error) {
-    metricExporter, err := stdoutmetric.New()
+    metricExporter, err := stdoutmetric.New(stdoutmetric.WithPrettyPrint())
     if err != nil {
         return nil, err
     }
@@ -242,7 +273,7 @@ func newMeterProvider() (*metric.MeterProvider, error) {
 }
 
 func newLoggerProvider() (*log.LoggerProvider, error) {
-    logExporter, err := stdoutlog.New()
+    logExporter, err := stdoutlog.New(stdoutlog.WithPrettyPrint())
     if err != nil {
         return nil, err
     }
@@ -256,6 +287,14 @@ func newLoggerProvider() (*log.LoggerProvider, error) {
 <!-- prettier-ignore-end -->
 
 如果你只使用链路追踪（tracing）或者指标（metrics），你可以忽略对应的 TracerProvider 或者 MeterProvider 的初始化代码。
+
+> [!TIP]
+>
+> 上一个示例使用控制台（stdout）导出器进行演示。你可以使用
+> [`autoexport`](https://pkg.go.dev/go.opentelemetry.io/contrib/exporters/autoexport)
+> 包，通过 `OTEL_TRACES_EXPORTER`、`OTEL_METRICS_EXPORTER`、
+> `OTEL_LOGS_EXPORTER` 和 `OTEL_EXPORTER_OTLP_ENDPOINT` 等环境变量配置导出器。
+> 详见[导出器](/docs/languages/go/exporters/)。
 
 ### 为 HTTP 服务器添加插桩{#instrument-the-http-server}
 
@@ -305,7 +344,7 @@ func run() error {
     // 启动 HTTP 服务器。
     srv := &http.Server{
         Addr:         ":8080",
-        BaseContext:  func(_ net.Listener) context.Context { return ctx },
+        BaseContext:  func(net.Listener) context.Context { return ctx },
         ReadTimeout:  time.Second,
         WriteTimeout: 10 * time.Second,
         Handler:      newHTTPHandler(),
@@ -335,8 +374,8 @@ func newHTTPHandler() http.Handler {
     mux := http.NewServeMux()
 
     // 注册 Handler。
-    mux.Handle("/rolldice/", rolldice)
-    mux.Handle("/rolldice/{player}", rolldice)
+    mux.Handle("/rolldice", http.HandlerFunc(rolldice))
+    mux.Handle("/rolldice/{player}", http.HandlerFunc(rolldice))
 
     // 为整个服务器添加 HTTP 插桩处理器。
     handler := otelhttp.NewHandler(mux, "/")
@@ -357,25 +396,24 @@ func newHTTPHandler() http.Handler {
 package main
 
 import (
-    "fmt"
     "io"
-    "log"
     "math/rand"
     "net/http"
     "strconv"
 
-    "go.opentelemetry.io/contrib/bridges/otelslog"
     "go.opentelemetry.io/otel"
     "go.opentelemetry.io/otel/attribute"
     "go.opentelemetry.io/otel/metric"
+
+    "go.opentelemetry.io/contrib/bridges/otelslog"
 )
 
-const name = "go.opentelemetry.io/otel/example/dice"
+const name = "go.opentelemetry.io/contrib/examples/dice"
 
 var (
-    tracer = otel.Tracer(name)
-    meter  = otel.Meter(name)
-    logger = otelslog.NewLogger(name)
+    tracer  = otel.Tracer(name)
+    meter   = otel.Meter(name)
+    logger  = otelslog.NewLogger(name)
     rollCnt metric.Int64Counter
 )
 
@@ -398,7 +436,7 @@ func rolldice(w http.ResponseWriter, r *http.Request) {
 
     var msg string
     if player := r.PathValue("player"); player != "" {
-        msg = fmt.Sprintf("%s is rolling the dice", player)
+        msg = player + " is rolling the dice"
     } else {
         msg = "Anonymous player is rolling the dice"
     }
@@ -411,7 +449,7 @@ func rolldice(w http.ResponseWriter, r *http.Request) {
 
     resp := strconv.Itoa(roll) + "\n"
     if _, err := io.WriteString(w, resp); err != nil {
-        log.Printf("Write failed: %v\n", err)
+        logger.ErrorContext(ctx, "Write failed", "error", err)
     }
 }
 ```
