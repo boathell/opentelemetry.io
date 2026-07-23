@@ -3,7 +3,7 @@ title: 网站本地化
 description: 创建和维护非英语本地化的网站页面。
 linkTitle: 本地化
 weight: 25
-default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
+default_lang_commit: <most-recent-commit-hash-of-default-language-page>
 drifted_from_default: true
 cSpell:ignore: Dowair shortcodes
 ---
