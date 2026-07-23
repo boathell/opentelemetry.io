@@ -2,7 +2,7 @@
 title: 公告
 description: 为特别活动创建公告或横幅。
 weight: 50
-default_lang_commit: adc4264c2926e3d767b6a56affb19fb4ae3f2a22 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -24,11 +24,11 @@ hugo new --kind announcement content/YOUR-LOCALE/announcements/announcement-file
 
 > 对于横幅来说，公告正文必须是简短的文字。
 
-{{% alert title="关于本地化" %}}
+<!-- markdownlint-disable no-blanks-blockquote -->
 
-如果你正在创建一个**特定语言区域的公告**，请确保使用与英文公告**相同的文件名**。
-
-{{% /alert %}}
+> [!NOTE] 关于本地化
+>
+> 如果你正在创建一个**特定语言区域的公告**，请确保使用与英文公告**相同的文件名**。
 
 ## 公告列表 {#announcement-list}
 

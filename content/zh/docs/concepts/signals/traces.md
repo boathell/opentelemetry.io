@@ -2,7 +2,7 @@
 title: 链路（Trace）
 weight: 1
 description: 请求通过应用的路径。
-default_lang_commit: 7c0e4db0b6c39b0ca0e7efb17df5610d1b77b8a3
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -11,12 +11,10 @@ drifted_from_default: true
 
 让我们通过三个用 [Span](#spans) 表示的工作单元来探讨这个问题：
 
-{{% alert title="Note" %}}
-
-以下 JSON 示例不表示特定格式，尤其是不表示
-[OTLP/JSON](/docs/specs/otlp/#json-protobuf-encoding)，因为 OTLP/JSON 更详细。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 以下 JSON 示例不表示特定格式，尤其是不表示
+> [OTLP/JSON](/docs/specs/otlp/#json-protobuf-encoding)，因为 OTLP/JSON 更详细。
 
 `hello` span:
 

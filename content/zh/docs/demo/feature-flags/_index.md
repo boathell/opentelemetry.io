@@ -1,6 +1,6 @@
 ---
 title: 功能标志
-default_lang_commit: cb6352e01bcdbf8cc400aa663fa82d2835718e6e
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 aliases:
   - feature_flags
@@ -43,6 +43,7 @@ cSpell:ignore: L9ECAV7KIM loadgenerator OLJCESPC7Z
 | `loadgeneratorFloodHomepage`        | Load Generator  | 开始用大量请求淹没主页，可通过在状态上更改 flagd JSON 进行配置。      |
 | `kafkaQueueProblems`                | Kafka           | 使 Kafka 队列过载，同时引入消费者端延迟导致滞后峰值。                 |
 | `imageSlowLoad`                     | Frontend        | 利用 Envoy 故障注入，在前端加载产品图片时产生延迟。                   |
+| `failedReadinessProbe`              | Cart            | 强制就绪探针返回不健康状态，模拟 Pod “NotReady” 状态。仅适用于 Kubernetes 部署。 |
 
 ## 指导性调试场景 {#guided-debugging-scenario}
 

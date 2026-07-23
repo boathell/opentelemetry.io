@@ -1,6 +1,6 @@
 ---
 title: 额外的插桩
-default_lang_commit: 2faf0ea68ab12d5fc5423fc98031a3d287b3f88e
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 60
 ---
@@ -27,9 +27,31 @@ OpenTelemetry Spring Boot 启动器提供了[开箱即用的插桩](../out-of-th
 
 你可以在 [Log4j](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/log4j/log4j-appender-2.17/library/README.md) 插桩库中找到 OpenTelemetry appender的更多配置选项。
 
-| 系统属性                                      | 类型    | 默认值 | 描述                                                           |
-| --------------------------------------------- | ------- | ------ | -------------------------------------------------------------- |
-| `otel.instrumentation.log4j-appender.enabled` | Boolean | true   | 启用使用 `OpenTelemetry` 实例配置 Log4j OpenTelemetry 附加器。 |
+{{< tabpane text=true >}} {{% tab "Properties" %}}
+
+启用使用 `OpenTelemetry` 实例配置 Log4j OpenTelemetry appender：
+
+```yaml
+otel:
+  instrumentation:
+    log4j-appender:
+      enabled: true # default: true
+```
+
+{{% /tab %}} {{% tab "声明式配置" %}}
+
+在[声明式配置](../declarative-configuration/)中，使用集中式插桩列表启用或禁用 Log4j：
+
+```yaml
+otel:
+  distribution:
+    spring_starter:
+      instrumentation:
+        disabled:
+          - log4j_appender
+```
+
+{{% /tab %}} {{< /tabpane >}}
 
 ## 插桩库 {#instrumentation-libraries}
 

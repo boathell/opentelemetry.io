@@ -1,7 +1,7 @@
 ---
 title: 使用 API 扩展插桩功能
 linkTitle: 使用 API 扩展插桩功能
-default_lang_commit: c392c714849921cd56aca8ca99ab11e0e4cb16f4
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 description: 结合 OpenTelemetry API 与 Spring Boot 启动器，通过自定义 Span 和指标扩展自动生成的遥测数据。
 weight: 21
@@ -22,12 +22,10 @@ Spring Boot 启动器是一个特殊的案例，其中 `OpenTelemetry` 可作为
 
 ## Span {#span}
 
-{{% alert title="Note" %}}
-
-对于最常见的使用场景，使用 `@WithSpan` 注解而不是手动插桩。
-请参阅[注解](../annotations)以获取更多信息。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 对于最常见的使用场景，使用 `@WithSpan` 注解而不是手动插桩。
+> 请参阅[注解](../annotations)以获取更多信息。
 
 ```java
 import io.opentelemetry.api.OpenTelemetry;

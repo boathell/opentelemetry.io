@@ -1,6 +1,6 @@
 ---
 title: 其他 Spring 自动配置
-default_lang_commit: f92dd4fbd069d7f6884b54b5a7961562bb40d656
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 70
 cSpell:ignore: autoconfigurations
@@ -43,6 +43,31 @@ dependencies {
 
 ### 配置 {#configurations}
 
-| 属性                           | 默认值 | ConditionalOnClass   |
-| ------------------------------ | ------ | -------------------- |
-| `otel.exporter.zipkin.enabled` | true   | `ZipkinSpanExporter` |
+{{< tabpane text=true >}} {{% tab "Properties" %}}
+
+启用 Zipkin 导出器（要求 classpath 中存在 `ZipkinSpanExporter`）：
+
+```yaml
+otel:
+  exporter:
+    zipkin:
+      enabled: true # default: true
+```
+
+{{% /tab %}} {{% tab "声明式配置" %}}
+
+使用[声明式配置](../declarative-configuration/)时，Zipkin 导出器会作为标准
+[声明式配置 schema](/docs/languages/sdk-configuration/declarative-configuration/) 中
+`tracer_provider.processors` 的一部分进行配置：
+
+```yaml
+otel:
+  tracer_provider:
+    processors:
+      - batch:
+          exporter:
+            zipkin:
+              endpoint: http://localhost:9411/api/v2/spans
+```
+
+{{% /tab %}} {{< /tabpane >}}

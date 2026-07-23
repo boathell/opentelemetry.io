@@ -1,27 +1,23 @@
 ---
-default_lang_commit: 788277e362bc602b72a90aa9191f9c05c403458e
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
 {{ if $noIntegrations }}
 
-{{% alert title="需要帮助！" color=secondary %}}
-
-截至目前，我们还不知道有任何 {{ $name }} 库已原生集成 OpenTelemetry。
-如果你知道这样的库，[请告诉我们][let us know]。
-
-{{% /alert %}}
+> [!IMPORTANT] 需要帮助
+>
+> 截至目前，我们还不知道有任何 {{ $name }} 库已原生集成 OpenTelemetry。
+> 如果你知道这样的库，[请告诉我们][new-issue]。
 
 {{ end }}
 
 {{ if not $noIntegrations }}
 
-{{% alert color=info %}}
-
-如果你知道某个 {{ $name }} 库已原生集成了 OpenTelemetry，[请告诉我们][let us know]。
-
-{{% /alert %}}
+> [!IMPORTANT] 需要帮助
+>
+> 如果你知道某个 {{ $name }} 库已原生集成了 OpenTelemetry，[请告诉我们][new-issue]。
 
 {{ end }}
 
-[let us know]: https://github.com/open-telemetry/opentelemetry.io/issues/new/choose
+[new-issue]: https://github.com/open-telemetry/opentelemetry.io/issues/new/choose

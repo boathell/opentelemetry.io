@@ -1,15 +1,16 @@
 ---
 title: 配置
 weight: 10
-default_lang_commit: 4a613ef41a86ffa53495e951fdff53de43ba11df
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 aliases: [agent-config]
 cSpell:ignore: customizer
 ---
 
-{{% alert title="了解更多信息" %}}
-本页介绍了向 Java 代理提供配置的多种方式。有关配置选项本身的信息，请参阅[配置 SDK](/docs/languages/java/configuration)。
-{{% /alert %}}
+> [!NOTE] 更多信息
+>
+> 本页介绍向 Java 代理提供配置的多种方式。有关配置选项本身的信息，请参阅
+> [配置 SDK](/docs/languages/java/configuration)。
 
 ## 代理配置 {#agent-configuration}
 
@@ -76,11 +77,10 @@ Java 代理日志记录模式。支持以下 3 种模式：
 SDK 的自动配置模块用于代理的基本配置。
 阅读[文档](/docs/languages/java/configuration)以查找诸如配置导出或采样等设置。
 
-{{% alert title="重要" color="warning" %}}
-
-与 SDK 自动配置不同，Java 代理和 OpenTelemetry Spring Boot 启动器的 2.0+ 版本使用 `http/protobuf` 作为默认协议，而不是 `grpc`。
-
-{{% /alert %}}
+> [!IMPORTANT]
+>
+> 与 SDK 自动配置不同，Java 代理和 OpenTelemetry Spring Boot 启动器的 2.0+
+> 版本使用 `http/protobuf` 作为默认协议，而不是 `grpc`。
 
 ## 启用默认禁用的资源提供程序 {#enable-resource-providers-that-are-disabled-by-default}
 

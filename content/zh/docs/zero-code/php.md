@@ -3,7 +3,7 @@ title: PHP 零代码插桩
 linkTitle: PHP
 weight: 30
 aliases: [/docs/languages/php/automatic]
-default_lang_commit: 179f03bf118e1e8a3cc195ab56fc09d85c476394
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: centos democlass epel pecl phar remi
 ---
@@ -21,7 +21,9 @@ cSpell:ignore: centos democlass epel pecl phar remi
 
 ## 安装 OpenTelemetry 扩展 {#install-the-opentelemetry-extension}
 
-{{% alert title="重要" color="warning" %}}仅安装 OpenTelemetry 扩展本身不会生成链路数据。{{% /alert %}}
+> [!IMPORTANT]
+>
+> 仅安装 OpenTelemetry 扩展本身不会生成链路数据。
 
 该扩展可以通过 pecl、[pickle](https://github.com/FriendsOfPHP/pickle)、
 [PIE](https://github.com/php/pie) 或
@@ -179,7 +181,9 @@ Slim Framework 和 PSR-18 插桩库为例，你应能看到如下 Span：
 
 ## 工作原理 {#how-it-works}
 
-{{% alert title="可选" %}}如果你只想快速开始，并且已有合适的插桩库可用，可以跳过本节。{{% /alert %}}
+> [!NOTE] 可选
+>
+> 如果你只想快速开始，并且已有合适的插桩库可用，可以跳过本节。
 
 该扩展支持注册观察函数，用于观察某些类和方法，并在方法执行前后运行这些函数。
 

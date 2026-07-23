@@ -3,7 +3,7 @@ title: 迁移
 description: 如何迁移到 OpenTelemetry
 aliases: [/docs/migration/]
 weight: 300
-default_lang_commit: 4b1f5e382758278e1e56e7b197bd349c17fdf9cb
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 ---
 
 ## OpenTracing 和 OpenCensus

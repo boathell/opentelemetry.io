@@ -2,7 +2,7 @@
 title: 资源
 weight: 70
 description: 在你的遥测数据中添加有关应用程序环境的详细信息
-default_lang_commit: 72833370dbaba23a35a21fcb0961329201700246
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: myhost SIGINT uuidgen WORKDIR
 ---
@@ -14,6 +14,8 @@ cSpell:ignore: myhost SIGINT uuidgen WORKDIR
 ## 设置 {#setup}
 
 请按照 [Node.js 快速入门][Getting Started - Node.js]中的说明进行操作，这样你就会拥有`package.json`、`app.js`（或`app.ts`）和`instrumentation.mjs`（或`instrumentation.ts`）这些文件。
+
+{{% include esm-support-note.md %}}
 
 ## 进程和环境资源探测 {#process-environment-resource-detection}
 
@@ -98,11 +100,9 @@ const sdk = new opentelemetry.NodeSDK({
 ...
 ```
 
-{{% alert title="备注" class="info" %}}
-
-如果你同时通过环境变量和代码两种方式设置资源属性，那么通过环境变量设置的值将优先生效。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 如果你同时通过环境变量和代码两种方式设置资源属性，那么通过环境变量设置的值将优先生效。
 
 ## 容器资源探测 {#container-resource-detection}
 

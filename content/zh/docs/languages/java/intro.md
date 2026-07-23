@@ -1,7 +1,7 @@
 ---
 title: OpenTelemetry Java 介绍
 description: OpenTelemetry Java 生态系统介绍
-default_lang_commit: 5472965d7714ed898b008d41fa97561591320196
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 8
 ---
@@ -15,7 +15,7 @@ OpenTelemetry Java 是为 Java 生态系统打造的一套 OpenTelemetry 可观�
 ## 概述 {#overview}
 
 API 是一组用于记录关键可观察性信号中的遥测数据的类和接口。它支持多种实现方式，
-开箱即用地提供了低开销的极简 Noop（“no operation”的缩写，即 “无操作”，发音为“no op”）和 SDK 参考实现。
+开箱即用地提供了低开销的极简 no-op 和 SDK 参考实现。
 它旨在作为直接依赖项，供希望添加插桩的库、框架及应用所有者使用。
 它具备强大的向后兼容性保证，零传递依赖，并且支持 Java 8 及以上版本。
 
@@ -88,7 +88,9 @@ OpenTelemetry Java 的源代码被组织在多个代码仓库中：
 OpenTelemetry Java 发布了多个 BOM，以满足不同的使用场景，按范围从小到大的顺序列出如下。
 我们强烈建议使用 BOM。
 
-{{% alert %}} 由于这些 BOM 是层级化的，因此不建议依赖多个 BOM，因为这会造成冗余，还可能导致依赖版本解析出现不符合预期的结果。 {{% /alert %}}
+> [!NOTE]
+>
+> 由于这些 BOM 是层级化的，因此不建议依赖多个 BOM，因为这会造成冗余，还可能导致依赖版本解析出现不符合预期的结果。
 
 点击 “管理依赖项” 列中的链接，即可查看该 BOM 所管理的构件列表。
 
