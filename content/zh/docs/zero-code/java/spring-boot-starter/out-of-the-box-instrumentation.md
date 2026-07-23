@@ -1,6 +1,6 @@
 ---
 title: 开箱即用的插桩
-default_lang_commit: 0b22ed7b760c66407308d5a59053b620ac06a1fa
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 40
 cSpell:ignore: webflux webmvc
@@ -11,7 +11,9 @@ cSpell:ignore: webflux webmvc
 
 多种框架都提供开箱即用的插桩功能：
 
-| 框架                  | 特性                                            | 默认值 |
+{{< tabpane text=true >}} {{% tab "Properties" %}}
+
+| 框架                  | 属性                                            | 默认值 |
 | --------------------- | ----------------------------------------------- | ------ |
 | JDBC                  | `otel.instrumentation.jdbc.enabled`             | true   |
 | Logback               | `otel.instrumentation.logback-appender.enabled` | true   |
@@ -24,39 +26,191 @@ cSpell:ignore: webflux webmvc
 | Micrometer            | `otel.instrumentation.micrometer.enabled`       | false  |
 | R2DBC (reactive JDBC) | `otel.instrumentation.r2dbc.enabled`            | true   |
 
+要禁用某个插桩：
+
+```yaml
+otel:
+  instrumentation:
+    logback-appender:
+      enabled: false
+```
+
+{{% /tab %}} {{% tab "Declarative Configuration" %}}
+
+在[声明式配置](../declarative-configuration/)中，插桩的启用/禁用使用
+`otel.distribution.spring_starter.instrumentation` 下的集中列表。插桩名称使用 `_`
+（snake_case），而不是 `-`（kebab-case）。
+
+| 框架                  | 名称               | 默认状态 |
+| --------------------- | ------------------ | -------- |
+| JDBC                  | `jdbc`             | enabled  |
+| Logback               | `logback_appender` | enabled  |
+| Logback MDC           | `logback_mdc`      | enabled  |
+| Spring Web            | `spring_web`       | enabled  |
+| Spring Web MVC        | `spring_webmvc`    | enabled  |
+| Spring WebFlux        | `spring_webflux`   | enabled  |
+| Kafka                 | `kafka`            | enabled  |
+| MongoDB               | `mongo`            | enabled  |
+| Micrometer            | `micrometer`       | disabled |
+| R2DBC (reactive JDBC) | `r2dbc`            | enabled  |
+
+要禁用某个插桩：
+
+```yaml
+otel:
+  distribution:
+    spring_starter:
+      instrumentation:
+        disabled:
+          - logback_appender
+```
+
+{{% /tab %}} {{< /tabpane >}}
+
 ## 选择性的打开插桩 {#turn-on-instrumentations-selectively}
 
-要仅使用特定的插桩，首先通过将 `otel.instrumentation.common.default-enabled` 属性设置为 `false` 来关闭所有插桩。
-然后，逐个启用插桩。
+{{< tabpane text=true >}} {{% tab "Properties" %}}
 
-例如，如果你只想启用 JDBC 插桩，请将 `otel.instrumentation.jdbc.enabled` 设置为 `true`。
+要仅使用特定的插桩，首先关闭所有插桩，然后逐个启用插桩：
+
+```yaml
+otel:
+  instrumentation:
+    common:
+      default-enabled: false
+    jdbc:
+      enabled: true
+```
+
+{{% /tab %}} {{% tab "Declarative Configuration" %}}
+
+在[声明式配置](../declarative-configuration/)中，将 `default_enabled` 设置为 `false`，
+并在 `enabled` 中列出你需要的插桩：
+
+```yaml
+otel:
+  distribution:
+    spring_starter:
+      instrumentation:
+        default_enabled: false
+        enabled:
+          - jdbc
+```
+
+{{% /tab %}} {{< /tabpane >}}
 
 ## 通用插桩配置 {#common-instrumentation-configuration}
 
-所有数据库插桩的通用属性：
+{{< tabpane text=true >}} {{% tab "Properties" %}}
 
-| 系统特性                                                     | 类型    | 默认值 | 描述                   |
-| ------------------------------------------------------------ | ------- | ------ | ---------------------- |
-| `otel.instrumentation.common.db-statement-sanitizer.enabled` | Boolean | true   | 启用数据库语句的清理。 |
+为所有数据库插桩启用数据库语句清理：
+
+```yaml
+otel:
+  instrumentation:
+    common:
+      db-statement-sanitizer:
+        enabled: true # default: true
+```
+
+{{% /tab %}} {{% tab "Declarative Configuration" %}}
+
+为所有数据库插桩启用数据库语句清理：
+
+```yaml
+otel:
+  instrumentation/development:
+    java:
+      common:
+        database:
+          statement_sanitizer:
+            enabled: true
+```
+
+{{% /tab %}} {{< /tabpane >}}
 
 ## JDBC 插桩 {#jdbc-instrumentation}
 
-| 系统特性                                                | 类型    | 默认值 | 描述                   |
-| ------------------------------------------------------- | ------- | ------ | ---------------------- |
-| `otel.instrumentation.jdbc.statement-sanitizer.enabled` | Boolean | true   | 启用数据库语句的清理。 |
+{{< tabpane text=true >}} {{% tab "Properties" %}}
+
+为 JDBC 启用数据库语句清理：
+
+```yaml
+otel:
+  instrumentation:
+    jdbc:
+      statement-sanitizer:
+        enabled: true # default: true
+```
+
+{{% /tab %}} {{% tab "Declarative Configuration" %}}
+
+为 JDBC 启用数据库语句清理：
+
+```yaml
+otel:
+  instrumentation/development:
+    java:
+      jdbc:
+        statement_sanitizer:
+          enabled: true
+```
+
+{{% /tab %}} {{< /tabpane >}}
 
 ## Logback {#logback}
 
 你可以使用系统特性启用实验性功能以捕获属性：
 
-| 系统特性                                                                               | 类型    | 默认值 | 描述                                                                                                     |
-| -------------------------------------------------------------------------------------- | ------- | ------ | -------------------------------------------------------------------------------------------------------- |
-| `otel.instrumentation.logback-appender.experimental-log-attributes`                    | Boolean | false  | 启用实验性日志属性 `thread.name` 和 `thread.id` 的捕获。                                                 |
-| `otel.instrumentation.logback-appender.experimental.capture-code-attributes`           | Boolean | false  | 启用[源代码属性][source code attributes]的捕获。请注意，在日志记录位置捕获源代码属性可能会增加性能开销。 |
-| `otel.instrumentation.logback-appender.experimental.capture-marker-attribute`          | Boolean | false  | 启用将 Logback 标记作为属性捕获。                                                                        |
-| `otel.instrumentation.logback-appender.experimental.capture-key-value-pair-attributes` | Boolean | false  | 启用将 Logback 键值对作为属性捕获。                                                                      |
-| `otel.instrumentation.logback-appender.experimental.capture-logger-context-attributes` | Boolean | false  | 启用将 Logback 日志上下文属性作为属性捕获。                                                              |
-| `otel.instrumentation.logback-appender.experimental.capture-mdc-attributes`            | String  |        | 以逗号分隔的要捕获的 MDC 属性列表。使用通配符 `*` 可捕获所有属性。                                       |
+{{< tabpane text=true >}} {{% tab "Properties" %}}
+
+| 属性                                             | 类型    | 默认值 | 描述                                                                                                     |
+| ------------------------------------------------ | ------- | ------ | -------------------------------------------------------------------------------------------------------- |
+| `experimental-log-attributes`                    | Boolean | false  | 启用实验性日志属性 `thread.name` 和 `thread.id` 的捕获。                                                 |
+| `experimental.capture-code-attributes`           | Boolean | false  | 启用[源代码属性][source code attributes]的捕获。请注意，在日志记录位置捕获源代码属性可能会增加性能开销。 |
+| `experimental.capture-marker-attribute`          | Boolean | false  | 启用将 Logback 标记作为属性捕获。                                                                        |
+| `experimental.capture-key-value-pair-attributes` | Boolean | false  | 启用将 Logback 键值对作为属性捕获。                                                                      |
+| `experimental.capture-logger-context-attributes` | Boolean | false  | 启用将 Logback 日志上下文属性作为属性捕获。                                                              |
+| `experimental.capture-mdc-attributes`            | String  |        | 以逗号分隔的要捕获的 MDC 属性列表。使用通配符 `*` 可捕获所有属性。                                       |
+
+```yaml
+otel:
+  instrumentation:
+    logback-appender:
+      experimental-log-attributes: false
+      experimental:
+        capture-code-attributes: false
+        capture-marker-attribute: false
+        capture-key-value-pair-attributes: false
+        capture-logger-context-attributes: false
+        capture-mdc-attributes: '*'
+```
+
+{{% /tab %}} {{% tab "Declarative Configuration" %}}
+
+| 属性                                            | 类型    | 默认值 | 描述                                                                                                     |
+| ----------------------------------------------- | ------- | ------ | -------------------------------------------------------------------------------------------------------- |
+| `experimental_log_attributes/development`       | Boolean | false  | 启用实验性日志属性 `thread.name` 和 `thread.id` 的捕获。                                                 |
+| `capture_code_attributes/development`           | Boolean | false  | 启用[源代码属性][source code attributes]的捕获。请注意，在日志记录位置捕获源代码属性可能会增加性能开销。 |
+| `capture_marker_attribute/development`          | Boolean | false  | 启用将 Logback 标记作为属性捕获。                                                                        |
+| `capture_key_value_pair_attributes/development` | Boolean | false  | 启用将 Logback 键值对作为属性捕获。                                                                      |
+| `capture_logger_context_attributes/development` | Boolean | false  | 启用将 Logback 日志上下文属性作为属性捕获。                                                              |
+| `capture_mdc_attributes/development`            | String  |        | 以逗号分隔的要捕获的 MDC 属性列表。使用通配符 `*` 可捕获所有属性。                                       |
+
+```yaml
+otel:
+  instrumentation/development:
+    java:
+      logback_appender:
+        experimental_log_attributes/development: false
+        capture_code_attributes/development: false
+        capture_marker_attribute/development: false
+        capture_key_value_pair_attributes/development: false
+        capture_logger_context_attributes/development: false
+        capture_mdc_attributes/development: '*'
+```
+
+{{% /tab %}} {{< /tabpane >}}
 
 [source code attributes]: /docs/specs/semconv/general/attributes/#source-code-attributes
 
@@ -247,9 +401,30 @@ public class WebClientController {
 
 为 Kafka 客户端插桩提供自动配置。
 
-| 系统特性                                                  | 类型    | 默认值 | 描述                       |
-| --------------------------------------------------------- | ------- | ------ | -------------------------- |
-| `otel.instrumentation.kafka.experimental-span-attributes` | Boolean | false  | 启用实验性跨度属性的捕获。 |
+{{< tabpane text=true >}} {{% tab "Properties" %}}
+
+启用 Kafka 实验性 span 属性捕获：
+
+```yaml
+otel:
+  instrumentation:
+    kafka:
+      experimental-span-attributes: false # default: false
+```
+
+{{% /tab %}} {{% tab "Declarative Configuration" %}}
+
+启用 Kafka 实验性 span 属性捕获：
+
+```yaml
+otel:
+  instrumentation/development:
+    java:
+      kafka:
+        experimental_span_attributes/development: false
+```
+
+{{% /tab %}} {{< /tabpane >}}
 
 ## Micrometer 插桩 {#micrometer-instrumentation}
 
@@ -259,14 +434,60 @@ public class WebClientController {
 
 为 MongoDB 客户端插桩提供自动配置。
 
-| 系统特性                                                 | 类型    | 默认值 | 描述                       |
-| -------------------------------------------------------- | ------- | ------ | -------------------------- |
-| `otel.instrumentation.mongo.statement-sanitizer.enabled` | Boolean | true   | 启用数据库语句的清洗处理。 |
+{{< tabpane text=true >}} {{% tab "Properties" %}}
+
+为 MongoDB 启用数据库语句清理：
+
+```yaml
+otel:
+  instrumentation:
+    mongo:
+      statement-sanitizer:
+        enabled: true # default: true
+```
+
+{{% /tab %}} {{% tab "Declarative Configuration" %}}
+
+为 MongoDB 启用数据库语句清理：
+
+```yaml
+otel:
+  instrumentation/development:
+    java:
+      mongo:
+        statement_sanitizer:
+          enabled: true
+```
+
+{{% /tab %}} {{< /tabpane >}}
 
 ## R2DBC 插桩 {#r2dbc-instrumentation}
 
 为 OpenTelemetry R2DBC 插桩提供自动配置。
 
-| 系统特性                                                 | 类型    | 默认值 | 描述                       |
-| -------------------------------------------------------- | ------- | ------ | -------------------------- |
-| `otel.instrumentation.r2dbc.statement-sanitizer.enabled` | Boolean | true   | 启用数据库语句的清洗处理。 |
+{{< tabpane text=true >}} {{% tab "Properties" %}}
+
+为 R2DBC 启用数据库语句清理：
+
+```yaml
+otel:
+  instrumentation:
+    r2dbc:
+      statement-sanitizer:
+        enabled: true # default: true
+```
+
+{{% /tab %}} {{% tab "Declarative Configuration" %}}
+
+为 R2DBC 启用数据库语句清理：
+
+```yaml
+otel:
+  instrumentation/development:
+    java:
+      r2dbc:
+        statement_sanitizer:
+          enabled: true
+```
+
+{{% /tab %}} {{< /tabpane >}}
