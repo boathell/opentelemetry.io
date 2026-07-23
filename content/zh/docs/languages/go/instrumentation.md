@@ -5,7 +5,7 @@ aliases:
   - manual_instrumentation
 weight: 30
 description: 在 OpenTelemetry Go 中实现手动插桩
-default_lang_commit: 369126d9f754c248c11e82046cbcb633c17e594c
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: fatalf logr logrus otlplog otlploghttp sdktrace sighup
 ---
@@ -41,7 +41,7 @@ import (
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	semconv "go.opentelemetry.io/otel/semconv/v1.32.0"
+	semconv "go.opentelemetry.io/otel/semconv/v1.40.0"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -93,6 +93,12 @@ func main() {
 ```
 
 你现在可以通过 `tracer` 来手动插桩你的代码了。
+
+> [!WARNING]
+>
+> 如果你在使用基于 eBPF 的 [Go 零代码插桩](/docs/zero-code/go)（例如
+> [OBI](/docs/zero-code/obi)）的同时添加手动 span，请不要设置全局 Tracer
+> Provider。更多信息请参阅 [Auto SDK](/docs/zero-code/go/autosdk) 文档。
 
 ### 创建 span{#creating-spans}
 
@@ -181,7 +187,7 @@ span.SetAttributes(myKey.String("a value"))
 
 语义属性是由 [OpenTelemetry 规范][]
 定义的一组标准属性键，是用于统一多个语言，框架和运行时对常见概念（比如 HTTP 方法，状态码，User-agent
-等）的表达，这些属性都在`go.opentelemetry.io/otel/semconv/v1.32.0` 包中实现。
+等）的表达，这些属性都在`go.opentelemetry.io/otel/semconv/v1.40.0` 包中实现。
 
 详见 [Trace 语义约定][].
 
@@ -291,7 +297,7 @@ otel.SetTextMapPropagator(propagation.TraceContext{})
 
 ### 初始化指标（Metrics）{#initialize-metrics}
 
-{{% alert %}} 如果你是在为某个库添加插桩，可以跳过此步骤。 {{% /alert %}}
+> [!NB] 如果你是在为某个库添加插桩，**请跳过此步骤**。
 
 要在应用程序中启用[指标](/docs/concepts/signals/metrics/)，你需要先初始化一个
 [`MeterProvider`](/docs/concepts/signals/metrics/#meter-provider)，它可以让你创建一个
@@ -327,7 +333,7 @@ import (
 	"go.opentelemetry.io/otel/exporters/stdout/stdoutmetric"
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/resource"
-	semconv "go.opentelemetry.io/otel/semconv/v1.32.0"
+	semconv "go.opentelemetry.io/otel/semconv/v1.40.0"
 )
 
 func main() {
@@ -358,11 +364,14 @@ func main() {
 }
 
 func newResource() (*resource.Resource, error) {
-	return resource.Merge(resource.Default(),
-		resource.NewWithAttributes(semconv.SchemaURL,
+	return resource.Merge(
+		resource.Default(),
+		resource.NewWithAttributes(
+			semconv.SchemaURL,
 			semconv.ServiceName("my-service"),
 			semconv.ServiceVersion("0.1.0"),
-		))
+		),
+	)
 }
 
 func newMeterProvider(res *resource.Resource) (*metric.MeterProvider, error) {
@@ -413,6 +422,19 @@ OpenTelemetry 的仪器分为同步和异步（可观测）两类.
 
 在这些情况下，通常直接观测累计值优于事后对一系列增量（同步场景）进行聚合，下面有具体的使用示例。
 
+### 同步仪器的性能优化{#performance-optimization-for-synchronous-instruments}
+
+对于同步仪器，你可以使用 `Enabled` 方法，在执行昂贵的属性或数值计算之前检查该仪器是否已启用。
+
+```go
+if apiCounter.Enabled(ctx) {
+    // 计算属性或数值
+    apiCounter.Add(ctx, 1, metric.WithAttributes(attributes...))
+}
+```
+
+这样可以确保当没有配置 MeterProvider，或者某个 view 被配置为丢弃该指标时，你的插桩不会付出额外的性能代价。
+
 ### 使用 Counter{#using-counters}
 
 Counter 用来测量非负且单调递增的值。
@@ -436,7 +458,9 @@ func init() {
 		panic(err)
 	}
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		apiCounter.Add(r.Context(), 1)
+		if apiCounter.Enabled(r.Context()) {
+			apiCounter.Add(r.Context(), 1)
+		}
 
 		// 在这里执行你的 API 调用逻辑。
 	})
@@ -473,13 +497,19 @@ func init() {
 func addItem() {
 	// 向集合中增加元素的逻辑。
 
-	itemsCounter.Add(context.Background(), 1)
+	ctx := context.Background()
+	if itemsCounter.Enabled(ctx) {
+		itemsCounter.Add(ctx, 1)
+	}
 }
 
 func removeItem() {
 	// 从集合中移除元素的逻辑。
 
-	itemsCounter.Add(context.Background(), -1)
+	ctx := context.Background()
+	if itemsCounter.Enabled(ctx) {
+		itemsCounter.Add(ctx, -1)
+	}
 }
 ```
 
@@ -534,7 +564,9 @@ func init() {
 func recordFanSpeed() {
 	ctx := context.Background()
 	for fanSpeed := range fanSpeedSubscription {
-		speedGauge.Record(ctx, fanSpeed)
+		if speedGauge.Enabled(ctx) {
+			speedGauge.Record(ctx, fanSpeed)
+		}
 	}
 }
 ```
@@ -568,7 +600,9 @@ func init() {
 		// 在这里写关于处理函数的逻辑。
 
 		duration := time.Since(start)
-		histogram.Record(r.Context(), duration.Seconds())
+		if histogram.Enabled(r.Context()) {
+			histogram.Record(r.Context(), duration.Seconds())
+		}
 	})
 }
 ```
@@ -701,7 +735,7 @@ import (
 	"net/http"
 
 	"go.opentelemetry.io/otel/metric"
-	semconv "go.opentelemetry.io/otel/semconv/v1.32.0"
+	semconv "go.opentelemetry.io/otel/semconv/v1.40.0"
 )
 
 func init() {
@@ -916,7 +950,7 @@ import (
 	"go.opentelemetry.io/otel/log/global"
 	"go.opentelemetry.io/otel/sdk/log"
 	"go.opentelemetry.io/otel/sdk/resource"
-	semconv "go.opentelemetry.io/otel/semconv/v1.32.0"
+	semconv "go.opentelemetry.io/otel/semconv/v1.40.0"
 )
 
 func main() {
@@ -948,11 +982,14 @@ func main() {
 }
 
 func newResource() (*resource.Resource, error) {
-	return resource.Merge(resource.Default(),
-		resource.NewWithAttributes(semconv.SchemaURL,
+	return resource.Merge(
+		resource.Default(),
+		resource.NewWithAttributes(
+			semconv.SchemaURL,
 			semconv.ServiceName("my-service"),
 			semconv.ServiceVersion("0.1.0"),
-		))
+		),
+	)
 }
 
 func newLoggerProvider(ctx context.Context, res *resource.Resource) (*log.LoggerProvider, error) {
