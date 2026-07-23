@@ -2,7 +2,7 @@
 title: Kubernetes 部署
 linkTitle: Kubernetes
 aliases: [kubernetes_deployment]
-default_lang_commit: ff6f300f46ac9bfab574f2a73a0555fccb64fda9
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: loadgen otlphttp spanmetrics
 ---
@@ -19,7 +19,7 @@ Helm 的[官方文档](https://helm.sh/docs/)开始使用。
 - 6 GB 可用内存供应用使用
 - Helm 3.14+（仅适用于 Helm 安装方式）
 
-## 使用 Helm 安装（推荐方式） {#install-using-helm-recommended}
+## 使用 Helm 安装 {#install-using-helm}
 
 添加 OpenTelemetry 的 Helm 仓库：
 
@@ -33,39 +33,30 @@ helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm
 helm install my-otel-demo open-telemetry/opentelemetry-demo
 ```
 
-{{% alert title="注意" %}}
+<!-- markdownlint-disable no-blanks-blockquote -->
 
-OpenTelemetry 演示所用的 Helm Chart 不支持从一个版本升级到另一个版本。
-如果需要升级 Chart，必须先删除现有发布，然后安装新版本。
+> [!NOTE]
+>
+> OpenTelemetry 演示所用的 Helm Chart 不支持从一个版本升级到另一个版本。
+> 如果需要升级 Chart，必须先删除现有发布，然后安装新版本。
 
-{{% /alert %}}
+> [!NOTE]
+>
+> 要使用下述所有方式，必须使用 OpenTelemetry 演示所用的 Helm Chart v0.11.0 或更高版本。
 
-{{% alert title="注意" %}}
+### 使用 Helm 生成 Kubernetes manifests {#use-helm-to-generate-a-kubernetes-manifests}
 
-要使用下述所有方式，必须使用 OpenTelemetry 演示所用的 Helm Chart v0.11.0 或更高版本。
-
-{{% /alert %}}
-
-## 使用 kubectl 安装 {#install-using-kubectl}
-
-以下命令会将演示应用安装到你的 Kubernetes 集群中：
+以下命令会生成单个 Kubernetes manifest 文件，其中包含所有所需资源的定义。
+生成后可以使用 `kubectl apply -f opentelemetry-demo.yaml` 应用这个 manifest。
 
 ```shell
-kubectl create --namespace otel-demo -f https://raw.githubusercontent.com/open-telemetry/opentelemetry-demo/main/kubernetes/opentelemetry-demo.yaml
+helm template opentelemetry-demo open-telemetry/opentelemetry-demo --namespace otel-demo > opentelemetry-demo.yaml
 ```
 
-{{% alert title="注意" %}}
-
-OpenTelemetry 演示所用的 Kubernetes 清单文件不支持从一个版本升级到另一个版本。
-如果需要升级演示应用，必须先删除已有资源再重新安装新版本。
-
-{{% /alert %}}
-
-{{% alert title="注意" %}}
-
-这些清单文件是由 Helm Chart 生成的，提供仅为方便起见。推荐使用 Helm Chart 进行安装。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> OpenTelemetry 演示所用的 Kubernetes manifests 不支持从一个版本升级到另一个版本。
+> 如果需要升级演示应用，必须先删除已有资源再重新安装新版本。
 
 ## 使用演示应用 {#use-the-demo}
 
@@ -80,12 +71,10 @@ OpenTelemetry 演示所用的 Kubernetes 清单文件不支持从一个版本升
 kubectl --namespace default port-forward svc/frontend-proxy 8080:8080
 ```
 
-{{% alert title="注意" %}}
-
-`kubectl port-forward` 会持续代理端口直到该进程终止。你可能需要为每次端口转发单独打开终端，
-并在完成后使用 <kbd>Ctrl-C</kbd> 终止进程。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> `kubectl port-forward` 会持续代理端口直到该进程终止。你可能需要为每次端口转发单独打开终端，
+> 并在完成后使用 <kbd>Ctrl-C</kbd> 终止进程。
 
 设置好 frontend-proxy 的端口转发后，你可以访问以下地址：
 
@@ -97,20 +86,16 @@ kubectl --namespace default port-forward svc/frontend-proxy 8080:8080
 
 ### 使用 Service 或 Ingress 配置暴露演示组件
 
-{{% alert title="注意" %}}
-
-推荐在安装 Helm Chart 时使用 values 文件以便进行额外配置。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 推荐在安装 Helm Chart 时使用 values 文件以便进行额外配置。
 
 #### 配置 Ingress 资源 {#configure-ingress-resources}
 
-{{% alert title="注意" %}}
-
-某些 Kubernetes 集群可能没有支持 LoadBalancer 类型服务或 Ingress
-资源的基础设施。使用这些配置前请确认集群是否具备支持。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 某些 Kubernetes 集群可能没有支持 LoadBalancer 类型服务或 Ingress
+> 资源的基础设施。使用这些配置前请确认集群是否具备支持。
 
 每个演示组件（如 frontend-proxy）都可以配置其 Kubernetes 服务类型。
 默认情况下不会创建 Ingress，但你可以通过组件的 `ingress` 属性进行启用和配置。
@@ -166,7 +151,9 @@ components:
 （例如已有的 Jaeger、Zipkin 实例，或[你选择的其他厂商](/ecosystem/vendors/)）。
 
 OpenTelemetry Collector 的配置在 Helm Chart 中是可暴露的。
-你进行的任何添加都会被合并到默认配置中。这可以让你添加自定义导出器，并将其加入到需要的管道中：
+你进行的任何添加都会被合并到默认配置中。
+
+你可以创建自定义文件（例如 `my-values-file.yaml`），并用它将自己的导出器添加到需要的管道中：
 
 ```yaml
 opentelemetry-collector:
@@ -181,12 +168,10 @@ opentelemetry-collector:
           exporters: [spanmetrics, otlphttp/example]
 ```
 
-{{% alert title="注意" %}}
-
-在使用 Helm 合并 YAML 值时，对象会合并，但数组会被替换。如果你重写了
-`traces` 管道的 `exporters`，必须确保其中包含 `spanmetrics` 导出器，否则将会出错。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 在使用 Helm 合并 YAML 值时，对象会合并，但数组会被替换。如果你重写了
+> `traces` 管道的 `exporters`，必须确保其中包含 `spanmetrics` 导出器，否则将会出错。
 
 某些厂商的后端可能要求添加额外的认证参数，请参考相关文档。部分后端需要使用不同的导出器，你可以在
 [opentelemetry-collector-contrib/exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter)

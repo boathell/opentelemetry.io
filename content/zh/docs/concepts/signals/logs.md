@@ -2,7 +2,7 @@
 title: 日志
 description: 对事件的记录。
 weight: 3
-default_lang_commit: e1bf6c870fbf82791a3826baaf276bc0ca79c88b
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: filelogreceiver semistructured transformprocessor
 ---
@@ -12,12 +12,12 @@ cSpell:ignore: filelogreceiver semistructured transformprocessor
 
 ## OpenTelemetry 日志 {#opentelemetry-logs}
 
-OpenTelemetry 并未定义专用的 API 或 SDK 来创建日志。相反，OpenTelemetry 日志指的是你已有的日志，
-这些日志来自现有的日志框架或基础设施组件。OpenTelemetry SDK 和自动注入功能利用多个组件，
-自动将日志与[链路](../traces)关联。
+OpenTelemetry 提供 Logs API 和 SDK 来生成日志记录，也提供语言 SDK 和日志桥接器来集成现有日志框架。
+日志是你通过 Logging Provider 发送的任何内容，事件是一种特殊类型的日志。
+并非所有日志都是事件，但所有事件都是日志。
+Logs API 是公开 API，应用代码可以直接使用它，也可以通过现有日志库和桥接器间接使用它。
 
-OpenTelemetry 的日志支持旨在与你已有的日志完全兼容，提供了能力来为这些日志添加上下文，
-并提供统一的工具包，将来自不同来源的日志解析并转换为统一格式。
+OpenTelemetry 旨在与你已经生成的日志协作，提供工具将日志与其他信号关联、添加上下文属性，并将不同来源规范化为通用表示以便处理和导出。
 
 ### OpenTelemetry Collector 中的 OpenTelemetry 日志 {#opentelemetry-logs-in-the-opentelemetry-collector}
 
@@ -45,13 +45,16 @@ OpenTelemetry 的日志支持旨在与你已有的日志完全兼容，提供了
 
 ## 结构化、非结构化与半结构化日志 {#structured-unstructured-and-semistructured-logs}
 
-OpenTelemetry 在技术上并不区分结构化与非结构化日志。你可以使用任何已有的日志配合 OpenTelemetry。不过，
-并非所有日志格式都同样有用！尤其是在生产环境中，推荐使用结构化日志，因为它们易于解析和大规模分析。
-以下部分将解释三种类型日志的差异。
+OpenTelemetry 接受任何日志格式，但并非所有格式都同样适合分析。
+以下部分将解释结构化、半结构化和非结构化日志的差异。
+请注意：编码为 JSON 的日志并不自动等同于具有稳定 schema 的“结构化”日志，它也可能是半结构化日志。
+结构化日志意味着具有一致的 schema 或定义良好的类型化字段，下游处理可以可靠依赖这些字段。
 
 ### 结构化日志 {#structured-logs}
 
-结构化日志是指其文本格式具有一致性、可被机器读取的日志。在应用中，最常见的结构化格式是 JSON：
+结构化日志是指具有明确定义、一致 schema 或类型化字段的日志，下游系统可以可靠解析和解释这些字段。
+文本编码可以是 JSON、protobuf 或其他格式；让日志成为结构化日志的是稳定 schema（字段名、类型和语义），而不仅仅是有效 JSON。
+例如，结构化 JSON 日志可能如下所示：
 
 ```json
 {
@@ -96,17 +99,16 @@ OpenTelemetry 在技术上并不区分结构化与非结构化日志。你可以
 127.0.0.1 - johndoe [04/Aug/2024:12:34:56 -0400] "POST /api/v1/login HTTP/1.1" 200 1234
 ```
 
-也可以混用不同结构化格式。例如扩展日志格式（ELF）可以将 JSON 与空格分隔的 CLF 数据混合：
+也常见混合或扩展格式，例如将 CLF 字段与尾部 JSON blob 组合：
 
 ```text
 192.168.1.1 - johndoe [04/Aug/2024:12:34:56 -0400] "POST /api/v1/login HTTP/1.1" 200 1234 "http://example.com" "Mozilla/5.0 ..." {"transactionId": "abcd-efgh...", ...}
 ```
 
-为了充分利用这类日志，需要将 JSON 和 ELF 部分都解析为统一格式，便于在可观测性后端分析。
-OpenTelemetry Collector 中的 `filelogreceiver` 提供了解析这类日志的标准方法。
+在这些情况下，请将所需部分解析或提取到规范化记录中，使下游工具能够一致分析。
+OpenTelemetry Collector 中的 `filelogreceiver` 提供了解析混合格式的辅助能力。
 
-结构化日志是最推荐的日志使用方式。由于格式一致，它们更易于解析，从而便于在 Collector
-中预处理、与其他数据关联，并在后端平台分析。
+生产环境中推荐使用结构化日志，因为其稳定 schema 使其易于验证、解析、与链路和指标关联，并进行大规模分析。
 
 ### 非结构化日志 {#unstructured-logs}
 
@@ -130,7 +132,9 @@ DEBUG - 2024-08-04 09:30:15 - User johndoe performed action: file_upload. Filena
 
 ### 半结构化日志 {#semistructured-logs}
 
-半结构化日志具有某种自一致的模式以便被机器读取，但不同系统之间的数据格式和分隔符可能不一致。
+半结构化日志包含机器可读的键值对或分隔字段，但不保证不同发出方之间具有稳定 schema。
+示例包括如下所示的 `key=value` 日志，或字段名和类型会随消息变化的 JSON blob。
+半结构化日志通常比非结构化日志更容易解析，但在分析前仍可能需要处理和规范化。
 
 半结构化日志示例：
 
@@ -138,7 +142,7 @@ DEBUG - 2024-08-04 09:30:15 - User johndoe performed action: file_upload. Filena
 2024-08-04T12:45:23Z level=ERROR service=user-authentication userId=12345 action=login message="Failed login attempt" error="Invalid password" ...
 ```
 
-尽管机器可读，但为了实现大规模分析，仍可能需要多个解析器。
+半结构化日志可能需要在摄取时进行映射和类型强制转换，才能对下游分析充分有用。
 
 ## OpenTelemetry 日志组件 {#opentelemetry-logging-components}
 
@@ -191,6 +195,7 @@ Log Record Exporter 将日志记录发送到某个消费者。
 | Resource             | 日志来源                   |
 | InstrumentationScope | 产生该日志的范围           |
 | Attributes           | 事件的附加信息             |
+| EventName            | 标识事件类别或类型的名称   |
 
 更多有关日志记录与字段的细节，请参阅[日志数据模型](/docs/specs/otel/logs/data-model/)。
 
