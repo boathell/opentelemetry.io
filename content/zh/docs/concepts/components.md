@@ -43,7 +43,7 @@ OpenTelemetry Collector 是一个与厂商无关的代理，可以接收、处�
 ## 特定语言的 API 和 SDK 实现 {#language-specific-api--sdk-implementations}
 
 OpenTelemetry 还提供语言 SDK，让你可以使用所选语言的 OpenTelemetry API 生成遥测数据，并将这些数据导出到首选后端。
-这些 SDK 还允许你结合常见库和框架的插桩库，以便在应用程序中进行手动插桩。
+这些 SDK 还允许你集成常见库和框架的插桩库，以便在应用程序中进行手动插桩。
 
 更多信息，请参见[插桩](/docs/concepts/instrumentation/)。
 
