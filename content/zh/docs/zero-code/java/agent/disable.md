@@ -2,10 +2,10 @@
 title: 禁用特定插桩
 linkTitle: 禁用插桩
 weight: 12
-default_lang_commit: 2cb66a7e093114cfe06eb70dbca46abbbee45ef2 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 # prettier-ignore
-cSpell:ignore: activej akka armeria avaje clickhouse couchbase datasource dbcp Dotel dropwizard dubbo finatra hikari hikaricp httpasyncclient httpclient hystrix javalin jaxrs jaxws jedis jodd kotlinx ktor logmanager mojarra mybatis myfaces okhttp openai oshi payara pekko rabbitmq ratpack rediscala redisson restlet rocketmq shenyu spymemcached twilio vaadin vertx vibur webflux webmvc
+cSpell:ignore: activej akka armeria avaje clickhouse couchbase datasource dbcp Dotel dropwizard dubbo elasticjob finatra helidon hikari hikaricp httpasyncclient httpclient hystrix javalin jaxrs jaxws jedis jfinal jodd kotlinx ktor logmanager mojarra mybatis myfaces nats okhttp openai oshi payara pekko powerjob rabbitmq ratpack rediscala redisson restlet rocketmq shenyu spymemcached twilio vaadin vertx vibur webflux webmvc
 ---
 
 ## 完全禁用代理 {#disabling-the-agent-entirely}
@@ -29,12 +29,12 @@ cSpell:ignore: activej akka armeria avaje clickhouse couchbase datasource dbcp D
 设置为 `true` 以单独启用每个所需的插桩。
 {{% /config_option %}}
 
-{{% alert title="注意" color="warning" %}}
-某些插桩依赖于其他插桩才能正常工作。
-在选择性启用插桩时，务必同时启用其传递依赖项。
-确定这种依赖关系需要用户自行研究。
-这被视为高级用法，不推荐大多数用户使用。
-{{% /alert %}}
+> [!WARNING]
+>
+> 某些插桩依赖于其他插桩才能正常工作。
+> 在选择性启用插桩时，务必同时启用其传递依赖项。
+> 确定这种依赖关系需要用户自行研究。
+> 这被视为高级用法，不推荐大多数用户使用。
 
 ## 仅启用手动插桩 {#enable-manual-instrumentation-only}
 
@@ -65,9 +65,11 @@ cSpell:ignore: activej akka armeria avaje clickhouse couchbase datasource dbcp D
 | Apache CXF                                       | `cxf`                                       |
 | Apache DBCP                                      | `apache-dbcp`                               |
 | Apache Dubbo                                     | `apache-dubbo`                              |
+| Apache ElasticJob                                | `apache-elasticjob`                         |
 | Apache Geode                                     | `geode`                                     |
 | Apache HttpAsyncClient                           | `apache-httpasyncclient`                    |
 | Apache HttpClient                                | `apache-httpclient`                         |
+| Apache Iceberg                                   | `iceberg`                                   |
 | Apache Kafka                                     | `kafka`                                     |
 | Apache MyFaces                                   | `jsf-myfaces`                               |
 | Apache Pekko Actor                               | `pekko-actor`                               |
@@ -104,6 +106,7 @@ cSpell:ignore: activej akka armeria avaje clickhouse couchbase datasource dbcp D
 | Elasticsearch API client                         | `elasticsearch-api-client`                  |
 | Elasticsearch client                             | `elasticsearch-transport`                   |
 | Elasticsearch REST client                        | `elasticsearch-rest`                        |
+| Failsafe                                         | `failsafe`                                  |
 | Finagle                                          | `finagle-http`                              |
 | Google Guava                                     | `guava`                                     |
 | Google HTTP client                               | `google-http-client`                        |
@@ -111,6 +114,7 @@ cSpell:ignore: activej akka armeria avaje clickhouse couchbase datasource dbcp D
 | Grails                                           | `grails`                                    |
 | GraphQL Java                                     | `graphql-java`                              |
 | GRPC                                             | `grpc`                                      |
+| Helidon                                          | `helidon`                                   |
 | Hibernate                                        | `hibernate`                                 |
 | Hibernate Reactive                               | `hibernate-reactive`                        |
 | HikariCP                                         | `hikaricp`                                  |
@@ -131,6 +135,7 @@ cSpell:ignore: activej akka armeria avaje clickhouse couchbase datasource dbcp D
 | JAX-WS                                           | `jaxws`                                     |
 | JBoss Logging Appender                           | `jboss-logmanager-appender`                 |
 | JBoss Logging MDC                                | `jboss-logmanager-mdc`                      |
+| JFinal                                           | `jfinal`                                    |
 | JMS                                              | `jms`                                       |
 | Jodd HTTP                                        | `jodd-http`                                 |
 | JSP                                              | `jsp`                                       |
@@ -145,11 +150,13 @@ cSpell:ignore: activej akka armeria avaje clickhouse couchbase datasource dbcp D
 | Micrometer                                       | `micrometer`                                |
 | MongoDB                                          | `mongo`                                     |
 | MyBatis                                          | `mybatis`                                   |
+| NATS Client                                      | `nats`                                      |
 | Netflix Hystrix                                  | `hystrix`                                   |
 | Netty                                            | `netty`                                     |
 | OkHttp                                           | `okhttp`                                    |
 | OpenLiberty                                      | `liberty`                                   |
 | OpenAI                                           | `openai`                                    |
+| OpenSearch Java                                  | `opensearch-java`                           |
 | OpenSearch REST                                  | `opensearch-rest`                           |
 | OpenTelemetry Extension Annotations              | `opentelemetry-extension-annotations`       |
 | OpenTelemetry Instrumentation Annotations        | `opentelemetry-instrumentation-annotations` |

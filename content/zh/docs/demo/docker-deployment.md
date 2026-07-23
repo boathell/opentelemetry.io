@@ -2,7 +2,7 @@
 title: Docker 部署
 linkTitle: Docker
 aliases: [docker_deployment]
-default_lang_commit: ff6f300f46ac9bfab574f2a73a0555fccb64fda9
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: otlphttp spanmetrics tracetest tracetesting
 ---
@@ -14,7 +14,8 @@ cSpell:ignore: otlphttp spanmetrics tracetest tracetesting
 - Docker
 - [Docker Compose](https://docs.docker.com/compose/install/)，版本需为 v2.0.0+
 - Make（可选）
-- 应用需占用 6 GB 内存
+- 应用需占用 6 GB 内存（使用[最小模式](#run-in-minimal-mode)时约为 3 GB）
+- 14 GB 磁盘空间
 
 ## 获取并运行演示程序 {#get-and-run-the-demo}
 
@@ -45,6 +46,31 @@ docker compose up --force-recreate --remove-orphans --detach
 ```
 
 {{% /tab %}} {{< /tabpane >}}
+
+   ### 以最小模式运行 {#run-in-minimal-mode}
+
+   如果资源有限，可以在不启动 Kafka 及其依赖服务的情况下启动演示，将内存用量降至约 3 GB：
+
+   {{< tabpane text=true >}} {{% tab Make %}}
+
+```shell
+make start-minimal
+```
+
+{{% /tab %}} {{% tab Docker %}}
+
+```shell
+docker compose -f docker-compose.minimal.yml up --force-recreate --remove-orphans --detach
+```
+
+{{% /tab %}} {{< /tabpane >}}
+
+   最小模式**不**包含以下服务：
+
+   - `accounting`
+   - `fraud-detection`
+   - `flagd-ui`
+   - `kafka`
 
 4. （可选）启用基于 API 可观测性的测试[^1]：
 
@@ -124,11 +150,11 @@ OpenTelemetry Collector 可用于将遥测数据导出到多个后端。默认�
         exporters: [spanmetrics, otlphttp/example]
   ```
 
-{{% alert title="注意" %}}
-在使用 Collector 合并 YAML 配置时，对象会被合并，但数组会被替换。
-如果你重写了 `traces` 管道的 `exporters`，必须确保数组中包含 `spanmetrics`
-导出器。如果未包含该导出器，将导致错误
-{{% /alert %}}
+> [!NOTE]
+>
+> 在使用 Collector 合并 YAML 配置时，对象会被合并，但数组会被替换。
+> 如果你重写了 `traces` 管道的 `exporters`，必须确保数组中包含 `spanmetrics`
+> 导出器。如果未包含该导出器，将导致错误。
 
 某些厂商的后端可能要求你添加额外的认证参数，请参考相应文档。部分后端需要使用不同的导出器，你可以在
 [opentelemetry-collector-contrib/exporter](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter)

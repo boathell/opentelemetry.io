@@ -1,10 +1,10 @@
 ---
 title: OpenTelemetry Collector Chart
 linkTitle: Collector Chart
-default_lang_commit: a41755046773da6186e0521e92c6cf1b439f7c7d # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 # prettier-ignore
-cSpell:ignore: debugexporter filelog filelogreceiver hostmetricsreceiver kubelet kubeletstats kubeletstatsreceiver otlphttp sattributesprocessor sclusterreceiver sobjectsreceiver statefulset
+cSpell:ignore: filelog filelogreceiver hostmetricsreceiver kubelet kubeletstats kubeletstatsreceiver otlp_http sattributesprocessor sclusterreceiver sobjectsreceiver statefulset
 ---
 
 ## 介绍 {#introduction}
@@ -179,14 +179,14 @@ presets:
     enabled: true
 ```
 
-Chart 的默认日志流水线使用 `debugexporter`。
+Chart 的默认日志流水线使用 `debug` 导出器。
 与 `logsCollection` 预设的 `filelogreceiver` 配对使用时，
 很容易意外地将导出的日志反馈回 Collector，这可能会导致"日志爆炸"。
 
 为防止循环，接收器的默认配置会排除 Collector 自己的日志。
 如果你想包含 Collector 的日志，请确保将 `debug` 导出器替换为不将日志发送到 Collector 标准输出的导出器。
 
-以下是一个 `values.yaml` 示例，它将 `logs` 流水线上的默认 `debug` 导出器替换为 `otlphttp` 导出器，
+以下是一个 `values.yaml` 示例，它将 `logs` 流水线上的默认 `debug` 导出器替换为 `otlp_http` 导出器，
 该导出器将容器日志发送到 `https://example.com:55681` 端点。
 它还使用 `presets.logsCollection.includeCollectorLogs` 告诉预设启用 Collector 日志的收集。
 
@@ -200,13 +200,13 @@ presets:
 
 config:
   exporters:
-    otlphttp:
+    otlp_http:
       endpoint: https://example.com:55681
   service:
     pipelines:
       logs:
         exporters:
-          - otlphttp
+          - otlp_http
 ```
 
 #### Kubernetes 属性预设 {#kubernetes-attributes-preset}
@@ -346,4 +346,5 @@ presets:
     enabled: true
 ```
 
-[^1]: 由于与 `kubeletMetrics` 预设存在一些重叠，某些文件系统类型和挂载点默认会被排除。
+[^1]:
+    由于与 `kubeletMetrics` 预设存在一些重叠，某些文件系统类型和挂载点默认会被排除。

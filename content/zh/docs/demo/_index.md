@@ -1,10 +1,10 @@
 ---
-title: OpenTelemetry 演示文档
+title: OpenTelemetry 演示 Docs
 linkTitle: 演示
 cascade:
   repo: https://github.com/open-telemetry/opentelemetry-demo
 weight: 180
-default_lang_commit: c2cd5b14 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -22,18 +22,20 @@ drifted_from_default: true
 
 想要了解特定编程语言的工具是如何工作的？从这里开始：
 
-| 语言       | 自动插桩                             | 插桩库                                                                                                      | 手动插桩                                                                   |
-| ---------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| .NET       |                                      | [购物车服务](services/cart/)                                                                                | [购物车服务](services/cart/)                                               |
-| C++        |                                      |                                                                                                             | [货币服务](services/currency/)                                             |
-| Go         |                                      | [会计服务](services/accounting/)、[结账服务](services/checkout/)、[产品目录服务](services/product-catalog/) | [结账服务](services/checkout/)、 [产品目录服务](services/product-catalog/) |
-| Java       | [广告服务](services/ad/)             |                                                                                                             | [广告服务](services/ad/)                                                   |
-| JavaScript |                                      | [前端](services/frontend/)                                                                                  | [前端](services/frontend/)、[支付服务](services/payment/)                  |
-| Kotlin     |                                      | [欺诈检测服务](services/fraud-detection/)                                                                   |                                                                            |
-| PHP        |                                      | [报价服务](services/quote/)                                                                                 | [报价服务](services/quote/)                                                |
-| Python     | [推荐服务](services/recommendation/) |                                                                                                             | [推荐服务](services/recommendation/)                                       |
-| Ruby       |                                      | [电子邮件服务](services/email/)                                                                             | [电子邮件服务](services/email/)                                            |
-| Rust       |                                      | [发货服务](services/shipping/)                                                                              | [发货服务](services/shipping/)                                             |
+| 语言       | 自动插桩                                                                       | 插桩库                                                                                         | 手动插桩                                                                         |
+| ---------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| .NET       | [会计服务](services/accounting/)                                               | [购物车服务](services/cart/)                                                                   | [购物车服务](services/cart/)                                                     |
+| C++        |                                                                                |                                                                                                | [货币服务](services/currency/)                                                   |
+| Elixir     |                                                                                | [Flagd-UI 服务](services/flagd-ui/)                                                            |                                                                                  |
+| Go         |                                                                                | [结账服务](services/checkout/)、[产品目录服务](services/product-catalog/)                      | [结账服务](services/checkout/)、[产品目录服务](services/product-catalog/)        |
+| Java       | [广告服务](services/ad/)                                                       |                                                                                                | [广告服务](services/ad/)                                                         |
+| JavaScript | [支付服务](services/payment/)                                                  |                                                                                                | [支付服务](services/payment/)                                                    |
+| TypeScript |                                                                                | [前端](services/frontend/)、[React Native 应用](services/react-native-app/)                     | [前端](services/frontend/)                                                       |
+| Kotlin     |                                                                                | [欺诈检测服务](services/fraud-detection/)                                                       |                                                                                  |
+| PHP        |                                                                                | [报价服务](services/quote/)                                                                    | [报价服务](services/quote/)                                                      |
+| Python     | [推荐服务](services/recommendation/)、[产品评论服务](services/product-reviews/) |                                                                                                | [推荐服务](services/recommendation/)、[产品评论服务](services/product-reviews/) |
+| Ruby       |                                                                                | [电子邮件服务](services/email/)                                                                | [电子邮件服务](services/email/)                                                  |
+| Rust       |                                                                                | [发货服务](services/shipping/)                                                                 | [发货服务](services/shipping/)                                                   |
 
 ## 服务文档 {#service-documentation}
 
@@ -48,6 +50,7 @@ drifted_from_default: true
 - [负载生成器](services/load-generator/)
 - [支付服务](services/payment/)
 - [产品目录服务](services/product-catalog/)
+- [产品评论服务](services/product-reviews/)
 - [报价服务](services/quote/)
 - [推荐服务](services/recommendation/)
 - [物流服务](services/shipping/)

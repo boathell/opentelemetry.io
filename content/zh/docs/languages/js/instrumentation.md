@@ -1,6 +1,6 @@
 ---
 title: 插桩
-default_lang_commit: 9cdf79c9345a05fb82d0e67132c9f68dabddadba
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 aliases:
   - /docs/languages/js/api/tracing
@@ -12,19 +12,22 @@ cSpell:ignore: dicelib Millis rolldice
 
 {{% include instrumentation-intro.md %}}
 
-{{% alert title="备注" %}}
-
-在本页中，你将学习如何**手动**向代码添加链路、指标和日志。
-但是，你并不局限于只使用一种插桩方式：
-可以使用[自动插桩](/docs/zero-code/js/)来入门，然后根据需要使用手动插桩来丰富代码。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 在本页中，你将学习如何**手动**向代码添加链路、指标和日志。
+> 但是，你并不局限于只使用一种插桩方式：
+> 可以使用[自动插桩](/docs/zero-code/js/)来入门，然后根据需要使用手动插桩来丰富代码。
+>
+> 此外，对于你的代码所依赖的库，你不必总是自己编写插桩代码，因为这些库可能已经_原生_内置了 OpenTelemetry，
+> 或者你可以使用[插桩库](/docs/languages/js/libraries/)。
 
 ## 示例应用程序准备 {#example-app}
 
 本页使用了[入门指南](/docs/languages/js/getting-started/nodejs/)中的示例应用程序的修改版本，帮助你学习手动插桩。
 
 你无需使用该示例应用程序：如果你希望为自己的应用程序或库实现插桩，可遵循此处的说明，将该流程调整适配到你自己的代码中。
+
+{{% include esm-support-note.md %}}
 
 ### 依赖项 {#example-app-dependencies}
 
@@ -183,7 +186,7 @@ npm install @opentelemetry/api @opentelemetry/resources @opentelemetry/semantic-
 
 ### 初始化 SDK {#initialize-the-sdk}
 
-{{% alert title="备注" %}} 如果你正在为一个类库实现插桩，**请跳过此步骤**。 {{% /alert %}}
+> [!NB] 如果你正在为一个类库实现插桩，**请跳过此步骤**。
 
 若要为 Node.js 应用实现插桩，请安装 [OpenTelemetry Node.js 版 SDK](https://www.npmjs.com/package/@opentelemetry/sdk-node)：
 
@@ -265,8 +268,10 @@ sdk.start();
 
 设置资源属性还存在其他方法。如需了解更多信息，请参见[资源](/docs/languages/js/resources/)。
 
-{{% alert title="备注" %}} 以下使用 `--import instrumentation.ts`（TypeScript）的示例需要 Node.js v20 或更高版本。
-如果你使用的是 Node.js v18，请使用 JavaScript 示例。 {{% /alert %}}
+> [!NOTE]
+>
+> 以下使用 `--import instrumentation.ts`（TypeScript）的示例要求 Node.js v20 或更高版本。
+> 如果你使用的是 Node.js v18，请使用 JavaScript 示例。
 
 {{< tabpane text=true >}} {{% tab TypeScript %}}
 
@@ -292,7 +297,7 @@ node --import ./instrumentation.mjs app.js
 
 ### 初始化链路追踪 {#initialize-tracing}
 
-{{% alert title="备注" %}} 如果你正在为一个类库实现插桩，**请跳过此步骤**。 {{% /alert %}}
+> [!NB] 如果你正在为一个类库实现插桩，**请跳过此步骤**。
 
 要在应用程序中启用[链路追踪](/docs/concepts/signals/traces/)，
 你需要有一个已初始化的
@@ -1205,7 +1210,7 @@ const doWork = (parent, i) => {
 
 ### 初始化指标工具 {#initialize-metrics}
 
-{{% alert %}} 若你正在为某个库做插桩适配，则可跳过此步骤。 {{% /alert %}}
+> [!NB] 如果你正在为一个类库实现插桩，**请跳过此步骤**。
 
 要在应用程序中启用[指标工具](/docs/concepts/signals/metrics/)，
 你需要初始化一个 [`MeterProvider`](/docs/concepts/signals/metrics/#meter-provider)，

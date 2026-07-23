@@ -2,7 +2,7 @@
 title: 广告服务
 linkTitle: 广告
 aliases: [adservice]
-default_lang_commit: 6588437286e916c2eb44a721161ce46c21f1706b
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -93,6 +93,51 @@ meter
   .build();
 ```
 
+### 桥接非 OTel 自定义指标（Prometheus 客户端库） {#bridging-non-otel-custom-metrics-prometheus-client-library}
+
+广告服务还使用 [Prometheus Java 客户端库](https://github.com/prometheus/client_java)公开了一小组自定义指标，而不是使用 OpenTelemetry SDK。
+这些指标会暴露在单独的 HTTP 端点上（`AD_PROMETHEUS_PORT` 上的 `/metrics`，默认端口为 `9465`），并由 OpenTelemetry Collector 的
+[`prometheus` 接收器](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver)抓取，再转发到与 OTel SDK 指标相同的管道中：
+
+```java
+private static final Counter adsServedCounter =
+    Counter.builder()
+        .name("demo_ad_served_total")
+        .help("Total number of ads served, labeled by category")
+        .labelNames("category")
+        .register();
+
+HTTPServer prometheusServer =
+    HTTPServer.builder().port(prometheusPort).buildAndStart();
+```
+
+> [!NOTE]
+>
+> 这里特意包含这个示例，是为了说明 OTel 采用过程中一种**常见模式**：组织往往已经拥有大量 Prometheus 插桩，例如库、第三方导出器或旧服务中的插桩，并希望在不一开始就重写所有内容的情况下，将这些指标接入 OpenTelemetry 原生管道。Collector 的 `prometheus` 接收器就是实现这种桥接的组件。
+
+对应的 Collector 配置如下：
+
+```yaml
+receivers:
+  prometheus/ad:
+    config:
+      scrape_configs:
+        - job_name: ad
+          scrape_interval: 10s
+          static_configs:
+            - targets: ['ad:${env:AD_PROMETHEUS_PORT}']
+```
+
+> [!TIP]
+>
+> **建议**：把这种做法视为一种_过渡_模式。对于新的自定义指标，直接使用 OpenTelemetry SDK。对于已有的 Prometheus-client 指标，可以在修改相关代码时逐步迁移，或通过一次聚焦重构迁移。
+>
+> 混用 OpenTelemetry 和 Prometheus 遥测时常见的挑战包括：
+>
+> - **身份不一致**：`service.name` 和 `service.instance.id` 可能无法在两条管道之间对齐。
+> - **双重心智模型**：Prometheus 和 OTel 使用不同概念（标签与属性、不同的语义约定），并配套不同 API、接入管道以及可能不同的富化规则。
+> - **代码不一致**：旧指标使用 Prometheus client 调用，新指标使用 OTel API 调用，会让代码库缺少单一惯用风格。
+
 ### 当前生成的指标 {#current-metrics-produced}
 
 注意：以下所有指标名称在 Prometheus/Grafana 中将 `.` 字符转换为 `_`。
@@ -101,7 +146,9 @@ meter
 
 当前可用的自定义指标包括：
 
-- `app.ads.ad_requests`：广告请求计数器，包含维度以描述请求是否使用上下文关键词、响应是否为定向广告或随机广告。
+- `app.ads.ad_requests`（OpenTelemetry SDK）：广告请求计数器，包含维度以描述请求是否使用上下文关键词、响应是否为定向广告或随机广告。
+- `demo_ad_served_total`（Prometheus 客户端库，由 Collector 抓取）：广告服务计数器，按 `category` 标记（例如 `telescopes`、`binoculars`、`random`）。
+  参见上方的[桥接非 OTel 自定义指标](#bridging-non-otel-custom-metrics-prometheus-client-library)。
 
 #### 自动插桩指标 {#auto-instrumented-metrics}
 

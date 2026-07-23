@@ -2,9 +2,9 @@
 title: 管理
 description: 如何管理 OpenTelemetry Collector 大规模部署
 weight: 23
-default_lang_commit: 4f2df45798ecb448e9029f155e8eaa64d23555ff # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
-cSpell:ignore: hostmetrics opampsupervisor
+cSpell:ignore: opampsupervisor
 ---
 
 本文描述如何在大规模场景下管理 OpenTelemetry Collector 部署。
@@ -31,12 +31,14 @@ cSpell:ignore: hostmetrics opampsupervisor
 ## OpAMP
 
 可观测性厂商和云服务提供商提供了专有的代理管理解决方案。在开源可观测性领域中，
-正在出现一种可用于代理管理的标准：[开放代理管理协议][Open Agent Management Protocol] (OpAMP)。
+正在出现一种可用于代理管理的标准：[开放代理管理协议][Open Agent Management Protocol]（OpAMP）。
 
 [OpAMP 规范][OpAMP specification]定义了如何管理一组遥测数据代理。这些代理可以是
 [OpenTelemetry Collector](/docs/collector/)、Fluent Bit 或其他任意组合的代理。
 
-> **注意** 这里的“代理”一词是一个总称，指响应 OpAMP 的 OpenTelemetry 组件，可以是 Collector，也可以是 SDK 组件。
+> [!NOTE]
+>
+> 这里的“代理”一词是一个总称，指响应 OpAMP 的 OpenTelemetry 组件，可以是 Collector，也可以是 SDK 组件。
 
 OpAMP 是一种客户端/服务器协议，支持通过 HTTP 和 WebSockets 进行通信：
 
@@ -169,12 +171,10 @@ storage:
   directory: ./storage
 ```
 
-{{% alert color="primary" title="注意" %}}
-
-请确保将 `$OTEL_COLLECTOR_BINARY` 替换为实际文件路径。例如，在 Linux 或 macOS 中，如果你将
-Collector 安装在 `/usr/local/bin/`，那么应将 `$OTEL_COLLECTOR_BINARY` 替换为 `/usr/local/bin/otelcol`。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 请确保将 `$OTEL_COLLECTOR_BINARY` 替换为实际文件路径。例如，在 Linux 或 macOS 中，如果你将
+> Collector 安装在 `/usr/local/bin/`，那么应将 `$OTEL_COLLECTOR_BINARY` 替换为 `/usr/local/bin/otelcol`。
 
 #### 步骤 5 - 运行 OpAMP Supervisor
 
@@ -197,7 +197,7 @@ OpAMP 服务器 UI。你应该能在 Supervisor 管理的代理列表中看到�
 
 ```yaml
 receivers:
-  hostmetrics:
+  host_metrics:
     collection_interval: 10s
     scrapers:
       cpu:
@@ -210,7 +210,7 @@ exporters:
 service:
   pipelines:
     metrics:
-      receivers: [hostmetrics]
+      receivers: [host_metrics]
       exporters: [debug]
 ```
 

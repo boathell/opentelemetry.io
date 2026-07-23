@@ -3,52 +3,21 @@ title: Issue
 description: 如何修复已有的 Issue，或报告 bug、安全风险或潜在改进项。
 weight: 10
 _issues: https://github.com/open-telemetry/opentelemetry.io/issues
-_issue: https://github.com/open-telemetry/opentelemetry.io/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc+label%3A
-default_lang_commit: e04e8da1f4527d65c162af9a670eb3be8e7e7fb9
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
-<style>
-  /* 强制列表项紧凑显示 */
-  li > p {
-    margin-bottom: 0;
-  }
-
-  /* “首次贡献”提示的样式 */
-  .alert--first-timer {
-    margin: 0.5rem 0 !important;
-
-    > blockquote {
-      margin-top: 1rem;
-      margin-bottom: 0;
-      border-left-color: var(--bs-warning);
-      background-color: var(--bs-danger-bg-subtle);
-      > *:last-child {
-        margin-bottom: 0;
-      }
-    }
-  }
-</style>
-
 ## 修复已有 Issue {#fixing-an-existing-issue}
 
-改进 OTel 文档最好的方式之一，就是修复已有的 Issue。
+改进文档最好的方式之一，就是修复已有的 Issue。
 
 1. 浏览 [Issue 列表]({{% param _issues %}})。
 
-2. 选择你想要解决的 Issue，最好是可以在较短时间内完成的。<a id="first-issue"></a>
-   {{% alert title="首次贡献？" color="primary alert--first-timer" %}}
+2. 选择你想要解决的 Issue。
 
-   可以选择带有以下标签的 Issue：
-   - [Good first issue](<{{% param _issue %}}%22good+first+issue%22>)
-   - [Help wanted](<{{% param _issue %}}%3A%22help+wanted%22>)
-
-   > **注意**：**我们不会**将 Issue 分配给尚未对
-   > [OpenTelemetry 组织][org]有过贡献的用户，除非你是通过导师计划或新手引导流程加入的。
+   > [!WARNING] 重要！
    >
-   > [org]: https://github.com/open-telemetry
-
-   {{% /alert %}}
+   > {{% param chooseAnIssueAtYourLevel %}}
 
 3. 阅读该 Issue 的评论（如有）。
 
@@ -97,3 +66,7 @@ drifted_from_default: true
 - 如果该 Issue 与其他 Issue 或 PR 有关，请引用其完整链接，或使用带 `#` 的编号引用，例如：`由 #987654 引入`。
 - 遵守[行为准则](https://github.com/open-telemetry/community/blob/main/code-of-conduct.md)。
   尊重其他贡献者，例如，“文档太烂了”这种说法既无帮助也不礼貌。
+
+<!-- markdownlint-disable link-image-reference-definitions -->
+
+[choose an issue]: <{{% param _issues %}}>
