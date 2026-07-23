@@ -1,6 +1,6 @@
 ---
 title: 插桩生态系统
-default_lang_commit: 6eddc725571667e112a41aa7422bcd4c69764503 # patched
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 aliases:
   - /docs/java/getting_started
@@ -22,10 +22,13 @@ description: OpenTelemetry Java 中的插桩生态系统
 - [上下文传播](#context-propagation)实现了链路、指标和日志之间的关联，使这些信号能够相互补充。
 - [语义约定](#semantic-conventions)定义了如何为标准操作生成遥测数据。
 - [日志插桩](#log-instrumentation)用于将现有 Java 日志框架中的日志接入 OpenTelemetry。
+- [JMX 指标](../jmx/)用于通过 JMX MBeans 监控 JVM 和应用指标。
 
-{{% alert %}} 尽管[插桩类别](#instrumentation-categories)列举了多种应用插桩方案，
-但我们建议用户从[Java 代理](#zero-code-java-agent)开始尝试。
-Java 代理的安装过程简单，能自动检测并能从大量库中安装插桩组件。{{% /alert %}}
+> [!NOTE]
+>
+> 尽管[插桩类别](#instrumentation-categories)列举了多种应用插桩方案，
+> 但我们建议用户从[Java 代理](#zero-code-java-agent)开始尝试。
+> Java 代理的安装过程简单，能自动检测并能从大量库中安装插桩组件。
 
 ## 插桩类别 {#instrumentation-categories}
 
@@ -75,11 +78,24 @@ OpenTelemetry 鼓励库的作者使用 API(../api/) 添加原生插桩。
 同时将 OpenTelemetry 在 [opentelemetry-java-instrumentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation)
 中维护的插桩方案视为填补当前空白的临时手段。
 
+原生插桩应按如下方式与 OpenTelemetry Java 代理交互：启动时，Java 代理会初始化一个
+[OpenTelemetry](../api/#opentelemetry) 实例，并安装[零代码](#zero-code-java-agent)插桩。
+添加原生插桩的库应允许用户自定义所使用的 `OpenTelemetry` 实例，但也应在 Java 代理存在时自动使用由 Java 代理初始化的实例。
+有关如何实现这一点，请参阅 [GlobalOpenTelemetry](../api/#globalopentelemetry)。
+
 {{% docs/languages/native-libraries %}}
 
 ### 手动插桩 {#manual-instrumentation}
 
 [手动插桩](/docs/specs/otel/glossary/#manual-instrumentation)是由应用开发者编写的，且通常特定于应用的业务领域。
+
+手动插桩应按如下方式与 OpenTelemetry Java 代理交互：启动时，Java 代理会初始化一个
+[OpenTelemetry](../api/#opentelemetry) 实例，并通过 `GlobalOpenTelemetry` 将其暴露给应用的手动插桩。
+不过，应用所有者未必能始终依赖 Java 代理已经安装。例如，本地开发、测试环境中可能没有安装 Java 代理，
+或者在某些调试场景中会移除 Java 代理。
+手动插桩应在 Java 代理存在时使用其初始化的 [OpenTelemetry](../api/#opentelemetry) 实例，
+但也应该能够检测 Java 代理不存在的情况，并可能设置一个后备 `OpenTelemetry` 实例。
+有关如何实现这一点，请参阅 [GlobalOpenTelemetry](../api/#globalopentelemetry)。
 
 ### 适配层 {#shims}
 
@@ -92,8 +108,9 @@ OpenTelemetry Java 生态中维护的适配层包括：
 | 将 [OpenTracing](https://opentracing.io/) 桥接到 OpenTelemetry                                              | [README](https://github.com/open-telemetry/opentelemetry-java/tree/main/opentracing-shim)                                                                                       | 链路       | `io.opentelemetry:opentelemetry-opentracing-shim:{{% param vers.otel %}}`                                                       |
 | 将 [Opencensus](https://opencensus.io/) 桥接到 OpenTelemetry                                                | [README](https://github.com/open-telemetry/opentelemetry-java/tree/main/opencensus-shim)                                                                                        | 链路, 指标 | `io.opentelemetry:opentelemetry-opencensus-shim:{{% param vers.otel %}}-alpha`                                                  |
 | 将 [Micrometer](https://micrometer.io/) 桥接到 OpenTelemetry                                                | [README](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/micrometer/micrometer-1.5/library)                                      | 指标       | `io.opentelemetry.instrumentation:opentelemetry-micrometer-1.5:{{% param vers.instrumentation %}}-alpha`                        |
-| 将 [JMX](https://docs.oracle.com/javase/7/docs/technotes/guides/management/agent.html) 桥接到 OpenTelemetry | [README](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/README.md)                                                  | 指标       | `io.opentelemetry.instrumentation:opentelemetry-jmx-metrics:{{% param vers.instrumentation %}}-alpha`                           |
-| 将 OpenTelemetry 桥接到 [Prometheus Java client](https://github.com/prometheus/client_java)                 | [README](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/prometheus-client-bridge)                                                                       | 指标       | `io.opentelemetry.contrib:opentelemetry-prometheus-client-bridge:{{% param vers.contrib %}}-alpha`                              |
+| 将 [JMX](https://docs.oracle.com/javase/7/docs/technotes/guides/management/agent.html) 桥接到 OpenTelemetry | [README](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/jmx-metrics/README.md)、[JMX 指标指南](../jmx/)                         | 指标       | `io.opentelemetry.instrumentation:opentelemetry-jmx-metrics:{{% param vers.instrumentation %}}-alpha`                           |
+| 将 OpenTelemetry 桥接到 [Prometheus Java SimpleClient](https://github.com/prometheus/client_java/tree/simpleclient) | [README](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/prometheus-client-bridge)                                                                       | 指标       | `io.opentelemetry.contrib:opentelemetry-prometheus-client-bridge:{{% param vers.contrib %}}-alpha`                              |
+| 将 OpenTelemetry 桥接到 [Prometheus Java PrometheusRegistry](https://github.com/prometheus/client_java)     | [PrometheusMetricReader Javadoc](https://www.javadoc.io/doc/io.opentelemetry/opentelemetry-exporter-prometheus/latest/io/opentelemetry/exporter/prometheus/PrometheusMetricReader.html) | 指标       | `io.opentelemetry:opentelemetry-exporter-prometheus:{{% param vers.otel %}}-alpha`                                              |
 | 将 OpenTelemetry 桥接到 [Micrometer](https://micrometer.io/)                                                | [README](https://github.com/open-telemetry/opentelemetry-java-contrib/tree/main/micrometer-meter-provider)                                                                      | 指标       | `io.opentelemetry.contrib:opentelemetry-micrometer-meter-provider:{{% param vers.contrib %}}-alpha`                             |
 | 将 [Log4j](https://logging.apache.org/log4j/2.x/index.html) 桥接到 OpenTelemetry                            | [README](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/log4j/log4j-appender-2.17/library)                                      | 日志       | `io.opentelemetry.instrumentation:opentelemetry-log4j-appender-2.17:{{% param vers.instrumentation %}}-alpha`                   |
 | 将 [Logback](https://logback.qos.ch/) 桥接到 OpenTelemetry                                                  | [README](https://github.com/open-telemetry/opentelemetry-java-instrumentation/tree/main/instrumentation/logback/logback-appender-1.0/library)                                   | 日志       | `io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0:{{% param vers.instrumentation %}}-alpha`                  |
@@ -166,9 +183,7 @@ OpenTelemetry Java 发布了一些[构件](../api/#semantic-attributes)来帮助
 通过安装[适配层](#shims)将 OpenTelemetry 上下文桥接到日志框架中，即可实现日志与链路的关联。
 参见 “将 OpenTelemetry 上下文桥接到 Log4j”、“将 OpenTelemetry 上下文桥接到 Logback” 条目。
 
-{{% alert title="注意" %}}
-
-在 [Java 示例仓库](https://github.com/open-telemetry/opentelemetry-java-examples/blob/main/logging-k8s-stdout-otlp-json/README.md)
-中提供了一个使用标准输出（stdout）进行日志插桩的端到端示例。
-
-{{% /alert %}}
+> [!NOTE]
+>
+> 在 [Java 示例仓库](https://github.com/open-telemetry/opentelemetry-java-examples/blob/main/logging-k8s-stdout-otlp-json/README.md)
+> 中提供了一个使用标准输出（stdout）进行日志插桩的端到端示例。

@@ -47,11 +47,11 @@ docker compose up --force-recreate --remove-orphans --detach
 
 {{% /tab %}} {{< /tabpane >}}
 
-   ### 以最小模式运行 {#run-in-minimal-mode}
+    ### 以最小模式运行 {#run-in-minimal-mode}
 
-   如果资源有限，可以在不启动 Kafka 及其依赖服务的情况下启动演示，将内存用量降至约 3 GB：
+    如果资源有限，可以在不启动 Kafka 及其依赖服务的情况下启动演示，将内存用量降至约 3 GB：
 
-   {{< tabpane text=true >}} {{% tab Make %}}
+    {{< tabpane text=true >}} {{% tab Make %}}
 
 ```shell
 make start-minimal
@@ -65,12 +65,12 @@ docker compose -f docker-compose.minimal.yml up --force-recreate --remove-orphan
 
 {{% /tab %}} {{< /tabpane >}}
 
-   最小模式**不**包含以下服务：
+    最小模式**不**包含以下服务：
 
-   - `accounting`
-   - `fraud-detection`
-   - `flagd-ui`
-   - `kafka`
+    - `accounting`
+    - `fraud-detection`
+    - `flagd-ui`
+    - `kafka`
 
 4. （可选）启用基于 API 可观测性的测试[^1]：
 

@@ -3,7 +3,7 @@ title: 演示架构
 linkTitle: 架构
 aliases: [current_architecture]
 body_class: otel-mermaid-max-width
-default_lang_commit: d7a38b0eb268f62d48aee2fb77f544eb987f6f6e
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 ---
 
@@ -22,19 +22,24 @@ checkout(结账服务):::golang
 currency(货币服务):::cpp
 email(电子邮件服务):::ruby
 flagd(Flagd 服务):::golang
-flagd-ui(Flagd UI 界面):::typescript
+flagd-ui(Flagd UI 界面):::elixir
 fraud-detection(欺诈检测服务):::kotlin
 frontend(前端服务):::typescript
 frontend-proxy(前端代理<br/>&#40Envoy&#41):::cpp
 image-provider(图像提供服务<br/>&#40nginx&#41):::cpp
+llm(LLM 服务):::python
 load-generator([负载生成器]):::python
 payment(支付服务):::javascript
 product-catalog(产品目录服务):::golang
+product-reviews(产品评论服务):::python
 quote(报价服务):::php
 recommendation(推荐服务):::python
 shipping(配送服务):::rust
 queue[(队列<br/>&#40Kafka&#41)]:::java
 react-native-app(React Native 应用):::typescript
+postgresql[(数据库<br/>&#40PostgreSQL&#41)]
+
+accounting ---> postgresql
 
 ad ---->|gRPC| flagd
 
@@ -59,13 +64,22 @@ frontend -->|gRPC| checkout
 frontend -->|HTTP| shipping
 frontend ---->|gRPC| recommendation
 frontend -->|gRPC| product-catalog
+frontend -->|gRPC| product-reviews
 
 frontend-proxy -->|gRPC| flagd
 frontend-proxy -->|HTTP| frontend
 frontend-proxy -->|HTTP| flagd-ui
 frontend-proxy -->|HTTP| image-provider
 
+llm -->|gRPC| flagd
+llm ---> product-reviews
+
 payment -->|gRPC| flagd
+
+product-reviews -->|gRPC| flagd
+product-reviews -->|gRPC| product-catalog
+product-reviews -->|gRPC| llm
+product-reviews ---> postgresql
 
 queue -->|TCP| accounting
 queue -->|TCP| fraud-detection
@@ -82,6 +96,7 @@ end
 
 classDef dotnet fill:#178600,color:white;
 classDef cpp fill:#f34b7d,color:white;
+classDef elixir fill:#b294bb,color:black;
 classDef golang fill:#00add8,color:black;
 classDef java fill:#b07219,color:white;
 classDef javascript fill:#f1e05a,color:black;
@@ -94,10 +109,11 @@ classDef typescript fill:#e98516,color:black;
 ```
 
 ```mermaid
-graph TD
+graph LR
 subgraph 服务图例
   dotnetsvc(.NET):::dotnet
   cppsvc(C++):::cpp
+  elixirsvc(Elixir):::elixir
   golangsvc(Go):::golang
   javasvc(Java):::java
   javascriptsvc(JavaScript):::javascript
@@ -111,6 +127,7 @@ end
 
 classDef dotnet fill:#178600,color:white;
 classDef cpp fill:#f34b7d,color:white;
+classDef elixir fill:#b294bb,color:black;
 classDef golang fill:#00add8,color:black;
 classDef java fill:#b07219,color:white;
 classDef javascript fill:#f1e05a,color:black;
@@ -122,7 +139,7 @@ classDef rust fill:#dea584,color:black;
 classDef typescript fill:#e98516,color:black;
 ```
 
-点击以下链接可查看演示应用中目前的[指标](/docs/demo/telemetry-features/metric-coverage/)和[链路](/docs/demo/telemetry-features/trace-coverage/)监控覆盖情况。
+点击以下链接可查看演示应用中目前的[日志](/docs/demo/telemetry-features/log-coverage/)、[指标](/docs/demo/telemetry-features/metric-coverage/)和[链路](/docs/demo/telemetry-features/trace-coverage/)监控覆盖情况。
 
 Collector 的配置文件位于
 [otelcol-config.yml](https://github.com/open-telemetry/opentelemetry-demo/blob/main/src/otel-collector/otelcol-config.yml)，
@@ -146,18 +163,24 @@ subgraph tdf[遥测数据流]
             oc-grpc[/"OTLP 接收器<br/>监听地址<br/>grpc://localhost:4317"/]
             oc-http[/"OTLP 接收器<br/>监听地址<br/>localhost:4318<br/>"/]
             oc-proc(处理器)
+            oc-spanmetrics[/"Span Metrics Connector"/]
             oc-prom[/"OTLP HTTP 导出器"/]
             oc-otlp[/"OTLP 导出器"/]
+            oc-opensearch[/"OpenSearch 导出器"/]
 
             oc-grpc --> oc-proc
             oc-http --> oc-proc
 
             oc-proc --> oc-prom
             oc-proc --> oc-otlp
+            oc-proc --> oc-opensearch
+            oc-proc --> oc-spanmetrics
+            oc-spanmetrics --> oc-prom
         end
 
         oc-prom -->|"localhost:9090/api/v1/otlp"| pr-sc
         oc-otlp -->|gRPC| ja-col
+        oc-opensearch -->|HTTP| os-http
 
         subgraph pr[Prometheus（指标系统）]
             style pr fill:#e75128,color:black;
@@ -182,6 +205,14 @@ subgraph tdf[遥测数据流]
             ja-db --> ja-http
         end
 
+        subgraph os[OpenSearch]
+            style os fill:#005eb8,color:black;
+            os-http[/"OpenSearch<br/>监听地址<br/>localhost:9200"/]
+            os-db[(OpenSearch 索引)]
+
+            os-http ---> os-db
+        end
+
         subgraph gr[Grafana（可视化）]
             style gr fill:#f8b91e,color:black;
             gr-srv["Grafana 服务器"]
@@ -192,6 +223,7 @@ subgraph tdf[遥测数据流]
 
         pr-http --> |"localhost:9090/api"| gr-srv
         ja-http --> |"localhost:16686/api"| gr-srv
+        os-http --> |"localhost:9200/api"| gr-srv
 
         ja-b{{"浏览器<br/>Jaeger UI"}}
         ja-http ---->|"localhost:16686/search"| ja-b

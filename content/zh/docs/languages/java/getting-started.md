@@ -1,7 +1,7 @@
 ---
 title: 通过示例入门
 description: 5 分钟内为你的应用接入遥测数据！
-default_lang_commit: 0930994d5be6f01b05d0caca0550c468d2f3e829
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 weight: 9
 ---
@@ -57,7 +57,6 @@ dependencies {
 
 在同一个文件夹中，创建一个名为 `DiceApplication.java` 的文件，并向该文件中添加以下代码：
 
-<!-- prettier-ignore-start -->
 <?code-excerpt "src/main/java/otel/DiceApplication.java"?>
 
 ```java
@@ -76,11 +75,9 @@ public class DiceApplication {
   }
 }
 ```
-<!-- prettier-ignore-end -->
 
 创建另一个名为 `RollController.java` 的文件，并向该文件中添加以下代码：
 
-<!-- prettier-ignore-start -->
 <?code-excerpt "src/main/java/otel/RollController.java"?>
 
 ```java
@@ -114,7 +111,6 @@ public class RollController {
   }
 }
 ```
-<!-- prettier-ignore-end -->
 
 使用以下命令构建并运行应用程序，然后在网页浏览器中打开 <http://localhost:8080/rolldice> 以确认其正常运行。
 
@@ -135,28 +131,28 @@ java -jar ./build/libs/java-simple.jar
    curl -L -O https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar
    ```
 
-   {{% alert %}}
-
-   <i class="fas fa-edit"></i> 请记录下该 JAR 文件的路径。
-
-   {{% /alert %}}
+   > [!IMPORTANT] <i class="fas fa-edit"></i> 请记录下该 JAR 文件的路径。
 
 2. 设置并导出指定 Java 代理 JAR 和 [控制台导出器][console exporter]的变量，
    使用适合你的 Shell 或终端环境的表示法 —— 我们以 Bash 这一类 Shell 的表示法为例：
 
    ```sh
    export JAVA_TOOL_OPTIONS="-javaagent:PATH/TO/opentelemetry-javaagent.jar" \
-     OTEL_TRACES_EXPORTER=logging \
-     OTEL_METRICS_EXPORTER=logging \
-     OTEL_LOGS_EXPORTER=logging \
+     OTEL_TRACES_EXPORTER=console \
+     OTEL_METRICS_EXPORTER=console \
+     OTEL_LOGS_EXPORTER=console \
      OTEL_METRIC_EXPORT_INTERVAL=15000
    ```
 
-   {{% alert title="重要" color="warning" %}}
-   - 将上面的 `PATH/TO` 替换为你实际的 JAR 文件路径。
-   - 如上文所示，将 `OTEL_METRIC_EXPORT_INTERVAL` 设置为远低于默认值的值，**仅在测试期间**帮助你更快地确认指标是否已正确生成。
+   <!-- markdownlint-disable no-blanks-blockquote -->
 
-   {{% /alert %}}
+   > [!NOTE]
+   >
+   > 将上面的 `PATH/TO` 替换为你实际的 JAR 文件路径。
+
+   > [!WARNING]
+   >
+   > 如上文所示，将 `OTEL_METRIC_EXPORT_INTERVAL` 设置为远低于默认值的值，**仅在测试期间**帮助你更快地确认指标是否已正确生成。
 
 3. 再次运行你的**应用**：
 

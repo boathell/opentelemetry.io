@@ -1,18 +1,22 @@
 ---
-title: 代理
-description: 为什么以及如何将信号发送到 Collector 并从 Collector 发送到后端
-weight: 2
-default_lang_commit: 82dc25ce2cc1c6b3b2bde68b5d25bd58e5ac49b3
+title: Agent 部署模式
+linkTitle: Agent 模式
+description: 将信号发送到 Collector，再导出到后端
+aliases: [/docs/collector/deployment/agent]
+weight: 200
+default_lang_commit: 353d85648276700822d253b203ec799365dc44e6
 drifted_from_default: true
 cSpell:ignore: prometheusremotewrite
 ---
 
-代理 Collect 部署模式既包含采用 [OpenTelemetry 协议（OTLP）][otlp]并通过
-OpenTelemetry SDK [插桩][instrumentation]的各类应用，
-也包含使用 OTLP 导出器将遥测信号发送到与应用一起运行的 [Collector][collector]
-实例或与应用（例如边车或 DaemonSet）所在主机上的的其他 Collector。
+在 agent 部署模式中，遥测信号可以来自：
 
-每个客户端 SDK 或下游 Collector 都会配置一个 Collector 位置：
+- 使用 OpenTelemetry SDK [插桩][instrumentation]并采用 [OpenTelemetry 协议（OTLP）][otlp]的应用。
+- 使用 OTLP 导出器的 Collector。
+
+这些信号会发送到与应用并行运行或位于同一主机上的 [Collector][collector] 实例，例如 sidecar 或 DaemonSet。
+
+每个客户端 SDK 或下游 Collector 都会配置一个 Collector 实例地址：
 
 ![去中心化 Collector 部署概念](../../img/otel-agent-sdk.svg)
 
@@ -21,10 +25,9 @@ OpenTelemetry SDK [插桩][instrumentation]的各类应用，
 
 ## 示例 {#example}
 
-代理 Collector 部署模式的一个具体示例可能如下所示：你使用 OpenTelemetry Java SDK
-手动为一个 [Java 应用导出指标][instrument-java-metrics]进行插桩。在应用的上下文中，你将
-`OTEL_METRICS_EXPORTER` 设置为 `otlp`（这是默认值），并为 [OTLP 导出器][otlp-exporter]配置
-Collector 的地址，例如（在 Bash 或 `zsh` shell 中）：
+在这个 agent 部署模式示例中，先使用 OpenTelemetry Java SDK 手动为一个 [Java 应用导出指标][instrument-java-metrics]进行插桩，
+其中包含默认的 `OTEL_METRICS_EXPORTER` 值 `otlp`。
+然后，使用你的 Collector 地址配置 [OTLP 导出器][otlp-exporter]。例如：
 
 ```shell
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://collector.example.com:4318
@@ -41,18 +44,16 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 
-processors:
-  batch:
-
 exporters:
   otlp/jaeger: # Jaeger 直接支持 OTLP
     endpoint: https://jaeger.example.com:4317
+    sending_queue:
+      batch:
 
 service:
   pipelines:
     traces/dev:
       receivers: [otlp]
-      processors: [batch]
       exporters: [otlp/jaeger]
 ```
 
@@ -65,18 +66,16 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 
-processors:
-  batch:
-
 exporters:
   prometheusremotewrite: # PRW 导出器，用于将指标导入到后端
     endpoint: https://prw.example.com/v1/api/remote_write
+    sending_queue:
+      batch:
 
 service:
   pipelines:
     metrics/prod:
       receivers: [otlp]
-      processors: [batch]
       exporters: [prometheusremotewrite]
 ```
 
@@ -89,9 +88,6 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 
-processors:
-  batch:
-
 exporters:
   file: # 文件导出器，用于将日志写入本地文件
     path: ./app42_example.log
@@ -101,15 +97,16 @@ service:
   pipelines:
     logs/dev:
       receivers: [otlp]
-      processors: [batch]
       exporters: [file]
 ```
 
 {{% /tab %}} {{< /tabpane >}}
 
-如果你想自己试一试，你可以查看端到端的 [Java][java-otlp-example] 或 [Python][py-otlp-example] 示例。
+若要端到端探索这种模式，请参阅 [Java][java-otlp-example] 或 [Python][py-otlp-example] 示例。
 
 ## 权衡 {#tradeoffs}
+
+下面是使用 agent collector 的主要优缺点：
 
 优点：
 
@@ -118,8 +115,8 @@ service:
 
 缺点：
 
-- 可扩展性有限（无论是人工还是负载方面）
-- 灵活性不足
+- 团队和基础设施资源的可扩展性有限
+- 对复杂或持续演进的部署不够灵活
 
 [instrumentation]: /docs/languages/
 [otlp]: /docs/specs/otel/protocol/
