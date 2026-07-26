@@ -34,7 +34,21 @@
         "resource": "资源",
         "metric": "指标",
         "log": "日志",
-        "trace": "链路追踪"
+        "trace": "链路追踪",
+        "instrumentation": "插桩",
+        "HTTP client": "HTTP 客户端",
+        "HTTP server": "HTTP 服务器",
+        "exception": "异常",
+        "span status": "Span 状态",
+        "span duration": "Span 持续时间",
+        "metric instrument": "指标仪器",
+        "opt-in": "选择性启用",
+        "advisory parameter": "建议参数",
+        "low-cardinality": "低基数",
+        "reverse proxy": "反向代理",
+        "retry": "重试",
+        "redirect": "重定向",
+        "scheme": "方案"
       },
       "preserve": ["OpenTelemetry", "Collector", "Baggage", "Span", "RPC"]
     }
