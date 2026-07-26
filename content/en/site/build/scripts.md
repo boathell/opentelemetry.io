@@ -11,12 +11,32 @@ All scripts live under
 
 ## check-i18n-helper.sh
 
-Validates that localization pages include the required `default_lang_commit`
-front matter field. If pages are missing it, the script outputs a fix command:
+Validates that repository-owned localization pages include the required
+`default_lang_commit` front matter field. Pages with `external_source` metadata
+are skipped here and validated by their source-specific localization check. If
+pages are missing the required metadata, the script outputs a fix command:
 
 ```sh
 npm run fix:i18n:new
 ```
+
+## Semantic Conventions localization
+
+Chinese Semantic Conventions pages are translated templates rather than copies
+of the generated upstream documents. The website-owned profile at
+`config/localization/semconv-zh.json` pins the source snapshot, maps `README.md`
+to `_index.md`, defines the translation glossary, and identifies generated
+blocks that remain in English.
+
+Templates live under `content/zh/docs/specs/semconv`. During prebuild,
+`semconv:compose` injects generated blocks from `tmp/semconv/docs` into
+`tmp/semconv-zh-composed`; Hugo mounts the composed pages first and falls back
+to the pinned English source for pages without a Chinese template.
+
+Use `semconv:status` to view progress, `semconv:check` to validate templates and
+source hashes, and `test:local-tools:semconv` to test the tooling. An external
+orchestrator may consume the profile to prepare translation batches, but the
+website build does not depend on that orchestrator or another checkout.
 
 ## pr-approval-labels.sh
 

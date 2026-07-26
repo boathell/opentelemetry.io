@@ -49,6 +49,7 @@ are internal helpers and are not intended to be run directly.
 | `check:format`         | Prettier and prose-wrap checks.                             |
 | `check:i18n`           | Validate localization front matter (`default_lang_commit`). |
 | `check:l10n`           | Run localization checks.                                    |
+| `check:l10n:semconv`   | Validate Chinese Semantic Conventions templates.            |
 | `check:links:diff`     | Lychee link check of changed files only.                    |
 | `check:links:internal` | Offline link check (internal links only); lean build first. |
 | `check:links`          | Link check the whole site with Lychee; lean build first.    |
@@ -91,6 +92,9 @@ are internal helpers and are not intended to be run directly.
 | `get:submodule`    | Init/update git submodules (set `GET=no` to skip).                                   |
 | `pin:submodule`    | Pin submodule revisions (optional `PIN_SKIP`).                                       |
 | `schemas:update`   | Update OpenTelemetry spec submodule and content.                                     |
+| `semconv:check`    | Validate Chinese Semantic Conventions templates and source projections.              |
+| `semconv:compose`  | Compose translated templates with generated upstream Semantic Conventions content.   |
+| `semconv:status`   | Report translated, missing, drifted, and invalid Semantic Conventions pages.         |
 | `update:submodule` | Update submodules to latest remote and fetch tags.                                   |
 
 ## Test and CI
@@ -111,6 +115,7 @@ are internal helpers and are not intended to be run directly.
 | `test:edge-functions`      | Node test runner over `netlify/edge-functions/**/*.test.ts`.      |
 | `test:local-tools`         | Node test runner for `scripts/**/*.test.mjs`.[^categories]        |
 | `test:local-tools:lychee`  | Lychee-binary slice of `test:local-tools` (see Notes).            |
+| `test:local-tools:semconv` | Semantic Conventions localization tool tests.                     |
 | `test:public`              | Runs the `tests/public/` checks over the built site.[^categories] |
 | `test`                     | Run the most commonly needed tests.                               |
 

@@ -265,6 +265,20 @@ function set_file_drifted_status() {
   fi
 }
 
+function has_external_source() {
+  local f="$1"
+
+  perl -0777 -ne '
+    if (
+      /\A---\r?\n(.*?)\r?\n---(?:\r?\n|\z)/s
+      && $1 =~ /^external_source:[ \t]*(?:.*)$/m
+    ) {
+      exit 0;
+    }
+    exit 1;
+  ' "$f"
+}
+
 function report_completeness() {
   local target_paths="$1"
   local langs=""
@@ -350,6 +364,13 @@ function main() {
   fi
 
   for f in $TARGETS; do
+    if has_external_source "$f"; then
+      if [[ -n $FLAG_VERBOSE ]]; then
+        echo -e "External source\t$f - skipped"
+      fi
+      continue
+    fi
+
     ((FILE_COUNT++))
 
     LASTCOMMIT_FF=$(perl -ne "print \"\$1\" if /^$I18N_DLC_KEY:\\s*([a-f0-9]+)/i" "$f")

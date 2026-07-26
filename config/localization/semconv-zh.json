@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "semconv-zh",
+  "language": "zh",
+  "translation": {
+    "locale": "zh-CN",
+    "mode": "refined",
+    "style": "technical",
+    "translatable": {
+      "body": true,
+      "frontMatter": ["title", "linkTitle", "description"],
+      "doctocLabels": true
+    },
+    "protections": {
+      "opaqueRegions": ["semconvGeneratedPayloads"],
+      "preserve": [
+        "markdownLinkDestinations",
+        "urls",
+        "anchorIds",
+        "codeFences",
+        "inlineCode",
+        "html",
+        "hugoShortcodes",
+        "semanticConventionIdentifiers",
+        "rfc2119RequirementKeywords",
+        "doctocMarkersAndLinkTargets"
+      ]
+    },
+    "glossary": {
+      "caseInsensitive": true,
+      "terms": {
+        "Semantic Conventions": "语义约定",
+        "attribute": "属性",
+        "resource": "资源",
+        "metric": "指标",
+        "log": "日志",
+        "trace": "链路追踪"
+      },
+      "preserve": ["OpenTelemetry", "Collector", "Baggage", "Span", "RPC"]
+    }
+  },
+  "source": {
+    "root": "tmp/semconv",
+    "documentsRoot": "docs",
+    "repositoryRoot": "content-modules/semantic-conventions",
+    "snapshot": {
+      "version": "1.43.0",
+      "commit": "89aae438b3b3b0a8dd33003c9d70592baf7dbd0d"
+    },
+    "inventory": {
+      "markdownPages": 306,
+      "indexPages": 40
+    },
+    "versionManifest": {
+      "path": "data/spec-versions.yml",
+      "key": "semconv"
+    }
+  },
+  "target": {
+    "templatesRoot": "content/zh/docs/specs/semconv",
+    "outputRoot": "tmp/semconv-zh-composed"
+  },
+  "pathMapping": {
+    "sourceIndex": "README.md",
+    "targetIndex": "_index.md"
+  },
+  "frontMatter": {
+    "metadataKey": "external_source"
+  },
+  "generatedBlocks": {
+    "startPattern": "^<!-- semconv (?<id>[^>\\r\\n]+) -->$",
+    "end": "<!-- endsemconv -->",
+    "placeholder": "<!-- otel-l10n:generated-block -->",
+    "orphanPolicy": "report"
+  }
+}
