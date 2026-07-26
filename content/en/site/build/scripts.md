@@ -38,6 +38,14 @@ source hashes, and `test:local-tools:semconv` to test the tooling. An external
 orchestrator may consume the profile to prepare translation batches, but the
 website build does not depend on that orchestrator or another checkout.
 
+When upgrading the Semantic Conventions source, update the submodule gitlink,
+`data/spec-versions.yml`, and the profile's snapshot and inventory together,
+then run `npm run cp:spec`. Review added, removed, and renamed Markdown pages as
+well as localized-template drift before committing. Changes confined to
+configured generated blocks should not require retranslation; changes to the
+manual source projection should. Finish with `semconv:check`, localization
+checks, composition, and a full Hugo build.
+
 ## pr-approval-labels.sh
 
 Manages PR approval labels based on review state and file ownership. Called by
